@@ -1,7 +1,7 @@
 {
   "name": "evariste-ui",
   "private": true,
-  "license": "FSL-1.1-ALv2",
+  "license": "Apache-2.0",
   "version": "0.5.0",
   "type": "module",
   "description": "Évariste UI — local single-project architecture map, contract checker, Git workbench, and ChatPane.",
