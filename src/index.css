@@ -1,0 +1,348 @@
+/*
+ * ------------------------------------------------------------------
+ *  Évariste dashboard — global styles.
+ * ------------------------------------------------------------------
+ *
+ * This file is the ONLY place with global rules. Component-local
+ * styles live next to the components via Tailwind utilities.
+ *
+ * Load order:
+ *
+ *   1. Fonts (Inter, Great Vibes for the logo, JetBrains Mono) from Google Fonts.
+ *      ``@import`` must come BEFORE the @tailwind directives, else
+ *      Tailwind's base reset wipes @font-face declarations below it.
+ *   2. @tailwind base            browser reset + Tailwind defaults
+ *   3. @tailwind components      our own component classes
+ *   4. @tailwind utilities       atomic utility classes
+ *   5. Overrides                 one-off tweaks you can't do with
+ *                                utility classes (e.g. scrollbar,
+ *                                react-flow re-skin, selection).
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Great+Vibes&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------- */
+/*  Base — the whole app lives on a dark ink background.            */
+/* ---------------------------------------------------------------- */
+
+html {
+  color-scheme: dark;
+  background-color: #08090a;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(139, 124, 255, 0.08), transparent 70%),
+    theme('colors.brand.ink');
+  background-attachment: fixed;
+  color: theme('colors.brand.text');
+  font-family: theme('fontFamily.sans');
+  font-size: 13px;              /* Linear-dense body text */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: theme('colors.brand.accent');
+  color: #ffffff;
+}
+
+/* ---------------------------------------------------------------- */
+/*  Scrollbar — thinner, themed, present only on hover for mice.    */
+/* ---------------------------------------------------------------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: theme('colors.brand.border') transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: theme('colors.brand.border');
+  border: 2px solid theme('colors.brand.ink');
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: theme('colors.brand.border-strong');
+}
+
+/* ---------------------------------------------------------------- */
+/*  Utility classes we actually need across the app.                */
+/* ---------------------------------------------------------------- */
+
+@layer components {
+  /*
+   * Linear-density component set. The whole app has moved away
+   * from the card-wall aesthetic — most content lives in dense
+   * row-based lists on the bare ink surface, not in nested cards.
+   */
+
+  /* Translucent frosted panel used by sidebar + modal surfaces. */
+  .panel {
+    @apply bg-white/[0.02] backdrop-blur-xl border border-brand-border;
+  }
+
+  /* Surface — a thin bordered container used sparingly, only when
+     we actually need to visually group OR when the surface wraps
+     tabular data. One px border, no shadow, no gradient. */
+  .surface {
+    @apply rounded-xl border border-brand-border bg-white/[0.015];
+  }
+
+  /* Row — base dense list row. Grid-free, auto flex. */
+  .row {
+    @apply flex items-center gap-3 px-3 py-2 text-[13px]
+           border-b border-brand-border last:border-b-0
+           transition-colors;
+  }
+  .row-hover {
+    @apply hover:bg-brand-panel-raised/60;
+  }
+
+  /* Page title — modest size (18px), minimal chrome. */
+  .page-title {
+    @apply text-[17px] font-semibold tracking-tight text-brand-text;
+  }
+  .page-subtitle {
+    @apply text-[12px] text-brand-mute;
+  }
+
+  /* Input — tighter, no ring halo. */
+  .input {
+    @apply w-full rounded-lg bg-brand-ink-raised border border-brand-border
+           px-3 py-2 text-[13px] text-brand-text placeholder-brand-mute/70
+           transition-colors
+           focus:border-brand-accent focus:outline-none;
+  }
+
+  /* Label above a form field. */
+  .field-label {
+    @apply block text-[11px] font-medium text-brand-mute mb-1;
+  }
+
+  /* Section heading inside a page (uppercase micro-caps). */
+  .section-head {
+    @apply text-[10px] font-semibold uppercase tracking-[0.08em]
+           text-brand-mute;
+  }
+
+  /* Table primitives — plain, dense, no padding bloat. */
+  .ev-table {
+    @apply w-full text-[13px];
+  }
+  .ev-table thead th {
+    @apply text-left font-medium text-[10px] uppercase tracking-[0.08em]
+           text-brand-mute px-3 py-2 border-b border-brand-border bg-brand-panel/40;
+  }
+  .ev-table tbody td {
+    @apply px-3 py-2 border-b border-brand-border/60;
+  }
+  .ev-table tbody tr:hover td {
+    @apply bg-brand-panel-raised/40;
+  }
+  .ev-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/*  react-flow re-skin — dark canvas, soft grid, glowing selection. */
+/*  Scoped to .ev-rf so other react-flow instances aren't affected. */
+/* ---------------------------------------------------------------- */
+
+.ev-rf .react-flow__background {
+  background-color: theme('colors.brand.ink');
+}
+.ev-rf .react-flow__controls {
+  background: theme('colors.brand.panel');
+  border: 1px solid theme('colors.brand.border');
+  border-radius: 10px;
+  box-shadow: theme('boxShadow.elev-2');
+}
+.ev-rf .react-flow__controls button {
+  background: transparent;
+  color: theme('colors.brand.mute');
+  border-bottom: 1px solid theme('colors.brand.border');
+}
+.ev-rf .react-flow__controls button:hover {
+  background: theme('colors.brand.panel-raised');
+  color: theme('colors.brand.text');
+}
+.ev-rf .react-flow__minimap {
+  background: theme('colors.brand.panel');
+  border: 1px solid theme('colors.brand.border');
+  border-radius: 10px;
+}
+.ev-rf .react-flow__node {
+  color: theme('colors.brand.text');
+}
+.ev-rf .react-flow__edge-path {
+  stroke-linecap: round;
+}
+.ev-rf .react-flow__attribution {
+  display: none;
+}
+
+/* Prose (markdown) tweaks for the chat panel on dark background. */
+.ev-markdown {
+  color: theme('colors.brand.text');
+  font-size: 14px;
+  line-height: 1.65;
+}
+.ev-markdown h1, .ev-markdown h2, .ev-markdown h3 {
+  color: theme('colors.brand.text');
+  margin-top: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+.ev-markdown p { margin: 0.5rem 0; }
+.ev-markdown ul, .ev-markdown ol { margin: 0.5rem 0 0.5rem 1.25rem; }
+.ev-markdown code {
+  background: theme('colors.brand.ink-raised');
+  color: theme('colors.brand.violet');
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: theme('fontFamily.mono');
+  font-size: 12.5px;
+}
+.ev-markdown pre {
+  background: #050510;
+  border: 1px solid theme('colors.brand.border');
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+.ev-markdown pre code {
+  background: transparent;
+  color: theme('colors.brand.text');
+  padding: 0;
+}
+.ev-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+.ev-markdown th, .ev-markdown td {
+  border: 1px solid theme('colors.brand.border');
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 13px;
+}
+.ev-markdown th {
+  background: theme('colors.brand.ink-raised');
+  font-weight: 600;
+}
+.ev-markdown a {
+  color: theme('colors.brand.accent');
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── Live chat turn ─────────────────────────────────────────────
+ * ev-glow: an Évariste call in flight breathes a violet halo.
+ * ev-shimmer: the running tool step has a light sweeping across it.
+ * ev-caret: a blinking bar after the last streamed character. */
+@keyframes ev-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(139, 124, 255, 0); }
+  50% { box-shadow: 0 0 14px 1px rgba(139, 124, 255, 0.45); }
+}
+.ev-glow { animation: ev-glow 1.6s ease-in-out infinite; }
+
+@keyframes ev-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+.ev-shimmer {
+  color: transparent;
+  background: linear-gradient(90deg, #8a8f98 35%, #f7f8f8 50%, #8a8f98 65%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ev-shimmer 1.8s linear infinite;
+}
+
+@keyframes ev-caret { 50% { opacity: 0; } }
+.ev-caret > :last-child::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: theme('colors.brand.violet');
+  animation: ev-caret 1s steps(1) infinite;
+}
+
+/* ── Architecture map at work ───────────────────────────────────
+ * Each effect reads its colour from --ev-c, set inline per card.
+ * ev-scan: a band of light sweeps down a card being edited.
+ * ev-ring: a light runs around the border of a card Évariste checks.
+ * ev-landed: a landed card breathes green while the stamp settles.
+ * ev-sweep: a bright dash travels along an edge being verified.
+ * ev-pop: a badge drops in. */
+@property --ev-a {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ev-scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(260%); }
+}
+.ev-scan {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ev-c) 30%, transparent) 70%, var(--ev-c) 96%, transparent);
+  opacity: 0.55;
+  animation: ev-scan 1.5s cubic-bezier(.45, 0, .55, 1) infinite;
+  pointer-events: none;
+}
+.ev-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--ev-c) 10%, transparent) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+@keyframes ev-ring { to { --ev-a: 360deg; } }
+.ev-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 14px;
+  padding: 2px;
+  background: conic-gradient(from var(--ev-a), transparent 0 60%, var(--ev-c) 85%, #fff 90%, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: ev-ring 1.4s linear infinite;
+  pointer-events: none;
+}
+@keyframes ev-landed {
+  0%, 100% { box-shadow: 0 0 0 1.5px var(--ev-c), 0 0 18px color-mix(in srgb, var(--ev-c) 40%, transparent); }
+  50% { box-shadow: 0 0 0 1.5px var(--ev-c), 0 0 38px color-mix(in srgb, var(--ev-c) 75%, transparent); }
+}
+.ev-landed { animation: ev-landed 1.8s ease-in-out infinite; }
+@keyframes ev-sweep { to { stroke-dashoffset: -460; } }
+.ev-sweep { stroke-dasharray: 60 400; animation: ev-sweep 1.1s linear infinite; }
+@keyframes ev-pop {
+  from { opacity: 0; transform: translateY(-4px) scale(.9); }
+  to { opacity: 1; transform: none; }
+}
+.ev-pop { animation: ev-pop .35s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ev-glow, .ev-shimmer, .ev-caret > :last-child::after { animation: none; }
+  .ev-scan, .ev-ring, .ev-landed, .ev-sweep, .ev-pop { animation: none; }
+}
