@@ -232,22 +232,17 @@ export function ChatPane({
     let cancelled = false;
     const inflight: Promise<ModelCatalogSnap> = _modelCatalogInFlight ?? (
       _modelCatalogInFlight = (async (): Promise<ModelCatalogSnap> => {
-        let hostedOn = false;
         let hostedCount = 0;
-        const [statusRes, hostedRes] = await Promise.allSettled([
-          api.getBillingStatus(),
-          api.listHostedModels(),
-        ]);
-        if (hostedRes.status === 'fulfilled') {
-          setHostedModels(hostedRes.value);
-          hostedCount = hostedRes.value.length;
-        }
-        if (statusRes.status === 'fulfilled') {
-          hostedOn = statusRes.value.hosted_models;
+        try {
+          const models = await api.listHostedModels();
+          setHostedModels(models);
+          hostedCount = models.length;
+        } catch {
+          // Server OpenRouter key not configured — BYOK providers still work.
         }
         const snap: ModelCatalogSnap = {
           at: Date.now(),
-          hosted: hostedOn,
+          hosted: hostedCount > 0,
           hostedListSize: hostedCount,
         };
         _modelCatalogCache = snap;

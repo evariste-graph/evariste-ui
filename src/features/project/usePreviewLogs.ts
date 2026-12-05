@@ -1,5 +1,4 @@
 /** Shared SSE client for Live build logs (one stream per project). */
-import { useAppAuth } from '../../auth/useAppAuth';
 import { useEffect, useState } from 'react';
 
 export type PreviewLogBucket = {
@@ -22,7 +21,6 @@ type LogEvt = {
 const MAX_LINES = 200;
 
 export function usePreviewLogs(projectId: string, active: boolean) {
-  const { getToken } = useAppAuth();
   const [buckets, setBuckets] = useState<Record<string, PreviewLogBucket>>({});
 
   useEffect(() => {
@@ -31,16 +29,9 @@ export function usePreviewLogs(projectId: string, active: boolean) {
     let cancelled = false;
     let retry: ReturnType<typeof setTimeout> | undefined;
 
-    const connect = async () => {
-      const token = await getToken();
+    const connect = () => {
       if (cancelled) return;
-      if (!token) {
-        retry = setTimeout(() => { void connect(); }, 1500);
-        return;
-      }
-      const url =
-        `/user/projects/${encodeURIComponent(projectId)}/preview/logs` +
-        `?token=${encodeURIComponent(token)}`;
+      const url = `/user/projects/${encodeURIComponent(projectId)}/preview/logs`;
       es = new EventSource(url);
       es.onmessage = (ev) => {
         let raw: LogEvt;
@@ -74,17 +65,17 @@ export function usePreviewLogs(projectId: string, active: boolean) {
       };
       es.onerror = () => {
         es?.close();
-        if (!cancelled) retry = setTimeout(() => { void connect(); }, 2000);
+        if (!cancelled) retry = setTimeout(connect, 2000);
       };
     };
 
-    void connect();
+    connect();
     return () => {
       cancelled = true;
       if (retry) clearTimeout(retry);
       es?.close();
     };
-  }, [active, projectId, getToken]);
+  }, [active, projectId]);
 
   return buckets;
 }

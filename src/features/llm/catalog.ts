@@ -48,7 +48,7 @@ export const LLM_MODELS: Record<LLMProvider, readonly LLMModel[]> = {
   ],
 };
 
-/** The models Évariste offers on its key, from ``GET /user/billing/hosted-models``. */
+/** The models Évariste offers on its key, from ``GET /user/hosted-models``. */
 export function setHostedModels(
   models: readonly { id: string; label: string; reasoning: boolean }[],
 ): void {

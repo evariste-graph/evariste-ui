@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, ExternalLink, Eye, GitCommitHorizontal, Loader2, Link2, Play, RotateCw, Smartphone, Square, Upload } from 'lucide-react';
 
 import { useApi } from '../../api/client';
-import type { MyAccess, PreviewApp, RepoGit, WorkspaceRepoState, WorkspaceState } from '../../api/types';
+import type { PreviewApp, RepoGit, WorkspaceRepoState, WorkspaceState } from '../../api/types';
 import { Button } from '../../ui/Button';
 import { askInChat } from '../chat/askBus';
 import { createChat } from '../chat/chatStore';
@@ -225,17 +225,6 @@ export function Workbench({
       if (!still) askedFail.current.delete(key);
     }
   }, [failedApps, projectId]);
-
-  // What you may do here (team grants). Until it loads, Push stays on:
-  // the server refuses a push you may not make anyway.
-  const [me, setMe] = useState<MyAccess | null>(null);
-  useEffect(() => {
-    let live = true;
-    api.getProjectAccess(projectId).then((v) => { if (live) setMe(v.me); }).catch(() => {});
-    return () => { live = false; };
-  }, [api, projectId]);
-  const canPush = !me || me.level === 'write' || me.level === 'owner';
-  const canPushMain = !!me && (me.level === 'owner' || (me.level === 'write' && me.can_push_main));
 
   // Ticked repos, for one branch or one push across several.
   const workspaceRepos = state?.repos;
@@ -571,14 +560,12 @@ export function Workbench({
               <GitCommitHorizontal size={11} className="mr-1" /> Commit {dirtyPicked.length}
             </Button>
           )}
-          <Button size="sm" variant="ghost" disabled={busy !== null || !canPush} onClick={() => pushAll(false)}>
+          <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => pushAll(false)}>
             <Upload size={11} className="mr-1" /> Push
           </Button>
-          {canPushMain && (
-            <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => pushAll(true)}>
-              Push to main
-            </Button>
-          )}
+          <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => pushAll(true)}>
+            Push to main
+          </Button>
         </BulkBar>
       )}
       {(state?.repos.length ?? 0) > 0 && (
@@ -601,8 +588,6 @@ export function Workbench({
               git={gitOf(repo.name)}
               disabled={busy !== null || git.busy !== null}
               onBranch={(b) => void moveLive([repo.name], b)}
-              canPush={canPush}
-              canPushMain={canPushMain}
               app={appOf(repo.name)}
               logBucket={logBuckets[repo.name]}
               pending={pending.includes(repo.name)}
@@ -695,7 +680,7 @@ function PreviewOverlay({ status, app, errors, busy, onRestart }: {
 
 /** One repo under the app: its name, the branch Live runs (a select), push, and below it the collapsible. */
 function RepoLine({
-  repo, git, disabled, canPush, canPushMain, onBranch, onCommit, onPush, onPushMain, selectable, selected, onSelect,
+  repo, git, disabled, onBranch, onCommit, onPush, onPushMain, selectable, selected, onSelect,
   app, logBucket, pending, shown, onRun, onStop, onPreview, projectId, moving, pushing, committing, note, onDismissNote,
 }: {
   onDismissNote: () => void;
@@ -723,8 +708,6 @@ function RepoLine({
   repo: WorkspaceRepoState;
   git: RepoGit | null;
   disabled: boolean;
-  canPush: boolean;
-  canPushMain: boolean;
   onBranch: (branch: string | null) => void;
   onCommit: () => void;
   onPush: () => void;
@@ -822,16 +805,14 @@ function RepoLine({
             <GitCommitHorizontal size={11} className="mr-1" /> Commit
           </Button>
         )}
-        <Button size="sm" variant="ghost" disabled={disabled || !repo.sha || !canPush} onClick={onPush}
-                title={canPush ? `Push ${repo.branch}` : 'Your team may not push on this project'}>
+        <Button size="sm" variant="ghost" disabled={disabled || !repo.sha} onClick={onPush}
+                title={`Push ${repo.branch}`}>
           <Upload size={11} className="mr-1" /> Push
         </Button>
-        {canPushMain && (
-          <Button size="sm" variant="ghost" disabled={disabled || !repo.sha} onClick={onPushMain}
-                  title="Fast-forward the default branch to this branch">
-            Push to main
-          </Button>
-        )}
+        <Button size="sm" variant="ghost" disabled={disabled || !repo.sha} onClick={onPushMain}
+                title="Fast-forward the default branch to this branch">
+          Push to main
+        </Button>
       </div>
       {(logBucket || app?.log) && (
         <div className="mt-1.5 pl-6 pr-1">
