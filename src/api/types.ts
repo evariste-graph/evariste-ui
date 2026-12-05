@@ -333,6 +333,62 @@ export type ArchitectureView = {
   databases: ArchDatabase[];
 };
 
+export type KnowledgeConceptKind = 'domain' | 'feature' | 'invariant' | 'intent' | 'doc';
+
+export type KnowledgeConcept = {
+  id: string;
+  name: string;
+  kind: KnowledgeConceptKind | string;
+  summary: string;
+  keywords: string[];
+  source: string;
+  weight: number;
+  node_count: number;
+  repo: string | null;
+  metadata: Record<string, unknown>;
+};
+
+export type KnowledgeFactEdge = {
+  source: string;
+  target: string;
+  relation: 'implements' | 'touches' | 'constrained_by' | 'verified_by' | 'learned_from' | 'documents' | 'relates_to' | string;
+  weight: number;
+  evidence: string;
+};
+
+export type KnowledgeCodeNode = {
+  id: string;
+  label: string;
+  kind: string;
+  repo: string | null;
+  route: string | null;
+  file: string | null;
+  line: number | null;
+  end_line: number | null;
+  signature: string | null;
+  ast_kind: string | null;
+  ast_path: string | null;
+  start_byte: number | null;
+  end_byte: number | null;
+};
+
+export type KnowledgeGraphStats = {
+  concept_count: number;
+  edge_count: number;
+  code_node_count: number;
+  ast_addressed_count: number;
+  by_kind: Record<string, number>;
+};
+
+/** ``GET /user/projects/{id}/knowledge`` — Conceptual Knowledge Graph -> AST-addressed Code Nodes. */
+export type KnowledgeGraphView = {
+  version: string | null;
+  concepts: KnowledgeConcept[];
+  edges: KnowledgeFactEdge[];
+  code_nodes: KnowledgeCodeNode[];
+  stats: KnowledgeGraphStats;
+};
+
 export type NodeLink = {
   id: string;
   label: string;

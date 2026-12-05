@@ -81,6 +81,12 @@ export type {
   SavingsDay,
   SavingsHistory,
   KnowledgeStats,
+  KnowledgeConceptKind,
+  KnowledgeConcept,
+  KnowledgeFactEdge,
+  KnowledgeCodeNode,
+  KnowledgeGraphStats,
+  KnowledgeGraphView,
   AuditChain,
   AuditReport,
   ApiKey,
@@ -161,6 +167,7 @@ export type {
 import type {
   AgentFlag,
   ArchitectureView,
+  KnowledgeGraphView,
   NodeDetail,
   Profile,
   ProfilePatch,
@@ -546,6 +553,15 @@ export function useApi() {
           { headers: _headers(t) },
         );
         return _handle<ArchitectureView>(r);
+      },
+
+      async getProjectKnowledge(project_id: string): Promise<KnowledgeGraphView> {
+        const t = await token();
+        const r = await fetch(
+          `/user/projects/${project_id}/knowledge`,
+          { headers: _headers(t) },
+        );
+        return _handle<KnowledgeGraphView>(r);
       },
 
       async getTestDb(project_id: string): Promise<TestDbView> {

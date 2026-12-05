@@ -47,6 +47,7 @@ import { useProjectActivity, type WorkEvent } from './useProjectActivity';
 import { groupView, isGroup } from './archGroups';
 import { ArchFlow, type MapWork } from './ArchFlow';
 import { ArchMatrix } from './ArchMatrix';
+import { KnowledgeGraphView } from './KnowledgeGraphView';
 import { Segmented } from '../../ui/Segmented';
 import type { GitView, RepoGit } from '../../api/client';
 import { BranchLanes, ViewList, chatViews } from './GitPanel';
@@ -1005,8 +1006,13 @@ function follow(rf: ReactFlowInstance, nodes: RFNode[], lit: Set<string>, box: D
 }
 
 // ─── Map ────────────────────────────────────────────────────────
-type Shape = 'map' | 'flow' | 'matrix';
-const SHAPES: ReadonlyArray<readonly [Shape, string]> = [['map', 'Map'], ['flow', 'Flow'], ['matrix', 'Matrix']];
+type Shape = 'map' | 'flow' | 'matrix' | 'knowledge';
+const SHAPES: ReadonlyArray<readonly [Shape, string]> = [
+  ['map', 'Map'],
+  ['flow', 'Flow'],
+  ['matrix', 'Matrix'],
+  ['knowledge', 'Knowledge Graph'],
+];
 
 function MapInner({ projectId }: { projectId: string }) {
   const api = useApi();
@@ -1191,6 +1197,9 @@ function MapInner({ projectId }: { projectId: string }) {
         {shape === 'flow' && <ArchFlow view={shownView ?? view} layers={LANES} repos={repos} height={620} work={work} />}
         {shape === 'matrix' && (
           <ArchMatrix view={shownView ?? view} layers={LANES} repos={repos} picked={picked} onPick={pick} work={work} />
+        )}
+        {shape === 'knowledge' && (
+          <KnowledgeGraphView projectId={projectId} version={shownVersion} />
         )}
         {shape !== 'map' && line && (
           <div
