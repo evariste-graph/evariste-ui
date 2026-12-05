@@ -94,6 +94,5 @@ export function usePreviewLogs(projectId: string, active: boolean) {
 }
 
 export function lastLogLine(bucket: PreviewLogBucket | undefined): string {
-  if (!bucket || bucket.lines.length === 0) return '';
-  return bucket.lines[bucket.lines.length - 1] ?? '';
+  return bucket?.lines[bucket.lines.length - 1] ?? '';
 }

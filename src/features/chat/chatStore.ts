@@ -22,6 +22,7 @@ import type { ChatMode, ChatTurnState } from '../../api/types';
 import type { BranchChoice } from './BranchPicker';
 import type { Joined } from './Attachments';
 import type { TraceItem } from './Trace';
+import { answerOf, partialAnswerOf, traceOf } from './turnHelpers';
 
 export type StoredMessage = {
   role: 'user' | 'assistant';
@@ -383,56 +384,14 @@ export function selectChat(projectId: string, chatId: string): void {
   listeners.get(projectId)?.forEach((fn) => fn());
 }
 
-function serverTraceItems(turn: ChatTurnState): TraceItem[] {
-  return (turn.trace ?? []).map((i): TraceItem => (
-    i.kind === 'step'
-      ? { kind: 'step', tool: i.tool ?? '', target: i.target ?? '', evariste: i.evariste }
-      : { kind: i.kind, text: i.text ?? '' }
-  ));
-}
-
 function assistantFromServerTurn(projectId: string, row: ChatTurnState): StoredMessage | null {
   const mode: ChatMode = row.response?.mode ?? 'agent';
-  const trace = serverTraceItems(row);
+  const trace = traceOf(row);
   if (row.status === 'done' && row.response) {
-    const resp = row.response;
-    const kept = trace.filter((item) => item.kind !== 'status');
-    return {
-      role: 'assistant',
-      content: resp.reply,
-      project_id: projectId,
-      trace: kept.filter((item, i, all) => !(i === all.length - 1 && item.kind === 'text')),
-      changes: resp.changes,
-      tokens_saved: resp.tokens_saved,
-      seconds_saved: resp.seconds_saved,
-      revisions: resp.revisions,
-      preview_url: resp.preview_url,
-      mode: resp.mode ?? mode,
-      stashed: resp.stashed,
-      routing: resp.routing,
-      checks: resp.checks,
-      turn_id: row.id,
-      finish_reason: resp.finish_reason,
-      interrupted: resp.finish_reason === 'max_tool_rounds',
-    };
+    return answerOf(row.response, trace, projectId, mode, row.id);
   }
   if (row.status === 'cancelled' || row.status === 'interrupted' || row.status === 'error') {
-    const kept = trace.filter((item) => item.kind !== 'status');
-    const last = kept[kept.length - 1];
-    const content = last?.kind === 'text' ? last.text : '';
-    const keptTrace = last?.kind === 'text' ? kept.slice(0, -1) : kept;
-    if (content || keptTrace.length > 0 || row.status === 'cancelled') {
-      return {
-        role: 'assistant',
-        content,
-        project_id: projectId,
-        trace: keptTrace.length > 0 ? keptTrace : undefined,
-        mode,
-        turn_id: row.id,
-        interrupted: true,
-        finish_reason: row.status === 'cancelled' ? 'cancelled' : undefined,
-      };
-    }
+    return partialAnswerOf(trace, projectId, mode, row.id, row.status === 'cancelled' ? 'cancelled' : undefined);
   }
   return null;
 }

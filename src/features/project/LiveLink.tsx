@@ -15,19 +15,21 @@ import { useProjectActivity, type LiveSession } from './useProjectActivity';
 const linkCommand = (projectName: string) =>
   `evariste link ${/\s/.test(projectName) ? JSON.stringify(projectName) : projectName}`;
 
-function CopyLine({ text }: { text: string }) {
+export function CopyLine({ text, label = 'Copy', prefix }: { text: string; label?: string; prefix?: string }) {
   const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1400);
+  const copy = () => {
+    void navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1400);
+    });
   };
   return (
     <div className="flex items-center gap-2 rounded-lg bg-brand-ink border border-brand-border px-2.5 py-1.5 font-mono text-[11.5px] text-brand-text">
-      <span className="text-brand-mute select-none">$</span>
-      <span className="flex-1 truncate">{text}</span>
-      <button type="button" onClick={() => void copy()} className="text-brand-mute hover:text-brand-text" aria-label="Copy">
-        {copied ? <Check size={12} /> : <Copy size={12} />}
+      {prefix && <span className="text-brand-mute select-none">{prefix}</span>}
+      <code className="flex-1 truncate" title={text}>{text}</code>
+      <button type="button" onClick={copy} title={label} aria-label={label}
+              className="text-brand-mute hover:text-brand-text">
+        {copied ? <Check size={12} className="text-brand-success" /> : <Copy size={12} />}
       </button>
     </div>
   );
@@ -37,8 +39,8 @@ function CopyLine({ text }: { text: string }) {
 export function LinkSnippet({ projectName }: { projectName: string }) {
   return (
     <div className="space-y-1.5">
-      <CopyLine text="evariste login" />
-      <CopyLine text={linkCommand(projectName)} />
+      <CopyLine text="evariste login" prefix="$" />
+      <CopyLine text={linkCommand(projectName)} prefix="$" />
       <p className="text-[11px] text-brand-mute">
         Then restart the Évariste MCP server in the editor. Each save updates this project&apos;s map,
         and boxes light up while the agent reads them.

@@ -351,6 +351,30 @@ export const FinishedTrace = memo(function FinishedTrace({ items }: { items: Tra
   );
 });
 
+function JobControls({ turnId, stopping, onStop }: { turnId?: string; stopping?: boolean; onStop?: () => void }) {
+  return (
+    <>
+      {turnId && (
+        <span className="font-mono text-[10px] text-brand-mute/80" title={`Running job ID: ${turnId}`}>
+          job #{turnId.slice(0, 8)}
+        </span>
+      )}
+      {onStop && (
+        <button
+          type="button"
+          disabled={stopping}
+          onClick={onStop}
+          title="Stop this working job"
+          className="ml-auto inline-flex items-center gap-1 rounded-full border border-brand-danger/40 bg-brand-danger/10 px-2 py-0.5 text-[10.5px] font-medium text-brand-danger hover:bg-brand-danger hover:text-white transition-colors disabled:opacity-50"
+        >
+          <Square size={8} fill="currentColor" />
+          <span>{stopping ? 'Stopping…' : 'Stop'}</span>
+        </button>
+      )}
+    </>
+  );
+}
+
 /** The turn as it streams: steps folded, Évariste calls glowing, text revealed smoothly. */
 export function LiveTurn({
   items,
@@ -371,23 +395,7 @@ export function LiveTurn({
         <span className="font-medium text-brand-text">Évariste</span>
         <Loader2 size={11} className="animate-spin text-brand-violet" />
         {quiet && <span>working…</span>}
-        {turnId && (
-          <span className="font-mono text-[10px] text-brand-mute/80" title={`Running job ID: ${turnId}`}>
-            job #{turnId.slice(0, 8)}
-          </span>
-        )}
-        {onStop && (
-          <button
-            type="button"
-            disabled={stopping}
-            onClick={onStop}
-            title="Stop this working job"
-            className="ml-auto inline-flex items-center gap-1 rounded-full border border-brand-danger/40 bg-brand-danger/10 px-2 py-0.5 text-[10.5px] font-medium text-brand-danger hover:bg-brand-danger hover:text-white transition-colors disabled:opacity-50"
-          >
-            <Square size={8} fill="currentColor" />
-            <span>{stopping ? 'Stopping…' : 'Stop'}</span>
-          </button>
-        )}
+        <JobControls turnId={turnId} stopping={stopping} onStop={onStop} />
       </div>
       <div className="pl-6">
         <TraceView items={items} live />
@@ -413,23 +421,7 @@ export function ThinkingIndicator({
         <span className="w-1 h-1 rounded-full bg-brand-violet animate-pulse-dot" style={{ animationDelay: '150ms' }} />
         <span className="w-1 h-1 rounded-full bg-brand-violet animate-pulse-dot" style={{ animationDelay: '300ms' }} />
       </div>
-      {turnId && (
-        <span className="font-mono text-[10px] text-brand-mute/80" title={`Running job ID: ${turnId}`}>
-          job #{turnId.slice(0, 8)}
-        </span>
-      )}
-      {onStop && (
-        <button
-          type="button"
-          disabled={stopping}
-          onClick={onStop}
-          title="Stop this working job"
-          className="ml-auto inline-flex items-center gap-1 rounded-full border border-brand-danger/40 bg-brand-danger/10 px-2 py-0.5 text-[10.5px] font-medium text-brand-danger hover:bg-brand-danger hover:text-white transition-colors disabled:opacity-50"
-        >
-          <Square size={8} fill="currentColor" />
-          <span>{stopping ? 'Stopping…' : 'Stop'}</span>
-        </button>
-      )}
+      <JobControls turnId={turnId} stopping={stopping} onStop={onStop} />
     </div>
   );
 }

@@ -236,29 +236,17 @@ export function CodeFence({ children }: { children?: ReactNode }) {
   // The parser keeps a trailing newline, which would count as an extra line.
   const text = nodeText(children).replace(/\n$/, '');
   const lines = text ? text.split('\n').length : 0;
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="my-1 inline-flex items-center gap-1.5 text-[12.5px] text-brand-mute hover:text-brand-text"
-      >
-        <ChevronRight size={12} />
-        {lines} {lines === 1 ? 'line' : 'lines'} of code
-      </button>
-    );
-  }
   return (
-    <div className="my-2">
+    <div className={open ? 'my-2' : 'my-1'}>
       <button
         type="button"
-        onClick={() => setOpen(false)}
-        className="mb-1 inline-flex items-center gap-1.5 text-[12.5px] text-brand-mute hover:text-brand-text"
+        onClick={() => setOpen((o) => !o)}
+        className={`${open ? 'mb-1 ' : ''}inline-flex items-center gap-1.5 text-[12.5px] text-brand-mute hover:text-brand-text`}
       >
-        <ChevronRight size={12} className="rotate-90" />
-        Hide code
+        <ChevronRight size={12} className={open ? 'rotate-90' : undefined} />
+        {open ? 'Hide code' : `${lines} ${lines === 1 ? 'line' : 'lines'} of code`}
       </button>
-      <pre>{children}</pre>
+      {open && <pre>{children}</pre>}
     </div>
   );
 }

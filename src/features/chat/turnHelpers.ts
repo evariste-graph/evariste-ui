@@ -57,10 +57,10 @@ export function partialAnswerOf(
   finishReason?: string,
 ): UIMessage | null {
   const kept = streamed.filter((item) => item.kind !== 'status');
-  if (kept.length === 0 && finishReason !== 'cancelled') return null;
   const last = kept[kept.length - 1];
   const content = last?.kind === 'text' ? last.text : '';
   const trace = last?.kind === 'text' ? kept.slice(0, -1) : kept;
+  if (!content && trace.length === 0 && finishReason !== 'cancelled') return null;
   return {
     role: 'assistant',
     content,
@@ -75,7 +75,7 @@ export function partialAnswerOf(
 
 /** The server's saved trace in the chat's own item shape. */
 export function traceOf(turn: ChatTurnState): TraceItem[] {
-  return turn.trace.map((i): TraceItem => (i.kind === 'step'
+  return (turn.trace ?? []).map((i): TraceItem => (i.kind === 'step'
     ? { kind: 'step', tool: i.tool ?? '', target: i.target ?? '', evariste: i.evariste }
     : { kind: i.kind, text: i.text ?? '' }));
 }
