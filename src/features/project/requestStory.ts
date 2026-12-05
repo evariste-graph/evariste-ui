@@ -1,14 +1,4 @@
-/**
- * One request, told left to right: who calls it, the route, what the
- * route runs, what that touches.
- *
- * A click can land anywhere on that path, so the story first finds
- * its route: the clicked route, the route a frontend function
- * fetches, or the routes that reach a backend function within three
- * calls. Without a route it falls back to the symbol's own callers
- * and callees. Tests and their fixtures never take a column; they
- * are counted apart, because they explain coverage, not the request.
- */
+/** One request, told left to right: who calls it, the route, what the route runs, what that touches. */
 import type { GraphEdge, GraphNode, ProjectGraph } from '../../api/types';
 
 export type StoryColumn = 'callers' | 'route' | 'runs' | 'touches';

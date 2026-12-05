@@ -1,18 +1,4 @@
-/**
- * StatStrip — a one-row dense inline-stats strip.
- *
- * Replaces the "grid of 4 stat cards" pattern used earlier. Each
- * stat is a tight ``label · value`` pair separated by vertical
- * dividers; the whole thing sits on the bare surface, no card
- * wrapper. ~24px tall.
- *
- * Example:
- *   <StatStrip stats={[
- *     { label: 'Projects', value: 3 },
- *     { label: 'Repos', value: 14 },
- *     { label: 'Endpoints', value: 61 },
- *   ]} />
- */
+/** StatStrip — a one-row dense inline-stats strip. */
 import type { ReactNode } from 'react';
 
 export interface Stat {

@@ -1,7 +1,4 @@
-/**
- * Findings tab: the audit's breaks and the agents' flags in one selectable table,
- * with live state transitions (Open → Investigating/Fixing → Investigated/Fixed).
- */
+/** Findings tab: the audit's breaks and the agents' flags in one selectable table, with live state. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle, CheckCircle2, EyeOff, Flag, GitBranch, Loader2,

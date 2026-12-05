@@ -1,6 +1,4 @@
-/**
- * ``KEY=value`` lines → object. Blank lines and ``#`` comments are skipped.
- */
+/** ``KEY=value`` lines → object. */
 export function parseEnv(text: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const raw of text.split('\n')) {

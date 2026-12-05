@@ -1,12 +1,4 @@
-/**
- * Before a chat turn: is everyone on the branch the chat works on?
- *
- * Two things are worth a pause. The repos may be on different branches
- * (a change across frontend and backend usually wants one name), and the
- * graph or Live may show another branch than the chat (the chat would
- * read and edit code you are not looking at). Either opens a small
- * confirm; "don't show this again" is remembered in the browser.
- */
+/** Before a chat turn: is everyone on the branch the chat works on? */
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 
@@ -26,11 +18,7 @@ export type BranchWarning = {
   views: { repo: string; view: 'graph' | 'live'; branch: string; chat: string }[];
 };
 
-/**
- * What the next turn works on, per repo: the picked branches, the
- * conversation's branch, or each repo's current one. ``null`` for a new
- * branch, which every repo gets alike.
- */
+/** What the next turn works on, per repo: the picked branches, the conversation's branch, or each repo's. */
 function chatBranches(state: GitState, choice: BranchChoice, branch: string | null, edits: boolean) {
   const out: Record<string, string> = {};
   for (const r of state.repos) {

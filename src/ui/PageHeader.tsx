@@ -1,10 +1,4 @@
-/**
- * PageHeader — small, inline, no gradient bar.
- *
- * Linear-style: 17px bold title, 12px mute subtitle on the same
- * block, actions right-aligned. No illustrations, no accent bars,
- * no gradient tiles. The whole header is ~56px tall.
- */
+/** PageHeader — small, inline, no gradient bar. */
 import type { ReactNode } from 'react';
 
 export function PageHeader({

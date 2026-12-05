@@ -1,6 +1,4 @@
-/**
- * Top-level route map for Évariste UI (Single-Project Local Workspace).
- */
+/** Top-level route map for Évariste UI (Single-Project Local Workspace). */
 import { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 

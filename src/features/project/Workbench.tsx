@@ -1,9 +1,4 @@
-/**
- * Live preview, and under it each repo's branch and push.
- *
- * Push sends the Évariste branch. Preview is a localhost watch
- * process proxied under ``/live/``.
- */
+/** Live preview, and under it each repo's branch and push. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, ExternalLink, Eye, GitCommitHorizontal, Loader2, Link2, Play, RotateCw, Smartphone, Square, Upload } from 'lucide-react';
 
@@ -20,16 +15,7 @@ import { ServiceLogRow, usePreviewLogs, type PreviewLogBucket } from './PreviewB
 import { useProjectActivity } from './useProjectActivity';
 import { useGit } from './useGit';
 
-/**
- * The page the preview iframe was on, kept per project.
- *
- * The preview is proxied under ``/live/`` on this origin, so the
- * iframe's address is readable. It is sampled on each load and once a
- * second (single-page apps move with ``pushState``, which fires no
- * load). A saved page is used only while it belongs to ``base``, the
- * app shown now. A cross-origin preview throws on read: nothing is
- * saved and the iframe opens on ``base``.
- */
+/** The page the preview iframe was on, kept per project. */
 function useRememberedPage(projectId: string, base: string | null) {
   const key = `ev.live.page.${projectId}`;
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -69,9 +55,7 @@ export function Workbench({
   const [state, setState] = useState<WorkspaceState | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Same socket GraphView uses. `focus` is the latest event; a
-  // `graph` or `done` type means the checkout just changed, so
-  // this tab reloads heads instead of showing a stale SHA.
+  // Same socket GraphView uses.
   const { focus } = useProjectActivity(projectId);
   const git = useGit(projectId);
 
@@ -98,10 +82,7 @@ export function Workbench({
     void load();
   }, [load, refreshKey]);
 
-  // While a preview is up, poll its status so the overlay can move from
-  // "starting" to "ready" (or to "crashed") on its own — the dev server
-  // inside the sandbox comes up seconds after the server flips
-  // ``preview_running``, and it can die later without any user action.
+  // While a preview is up, poll its status so the overlay can move from "starting" to "ready" (or to.
   const previewRunning = !!state?.preview_running;
   useEffect(() => {
     if (!previewRunning) return;
@@ -109,10 +90,7 @@ export function Workbench({
     return () => window.clearInterval(t);
   }, [previewRunning, load]);
 
-  // The frontend shown in the iframe. It stays chosen across reloads
-  // while that app is still in the preview; if the saved choice is still
-  // compiling while another frontend is already ready, show the ready one
-  // first so the UI is accessible immediately.
+  // The frontend shown in the iframe.
   const shownKey = `ev.live.shown.${projectId}`;
   const [shown, setShownRaw] = useState<string | null>(() => localStorage.getItem(shownKey));
   const setShown = (url: string) => { localStorage.setItem(shownKey, url); setShownRaw(url); };
@@ -157,9 +135,7 @@ export function Workbench({
   useEffect(() => {
     if (focus?.type === 'graph' || focus?.type === 'done') {
       void load();
-      // When a chat turn lands code edits (`focus.branch` is set), smoothly
-      // reload the live preview frame in place so the new UI/API response
-      // appears immediately (just like saving a file locally).
+      // When a chat turn lands code edits (`focus.branch` is set), smoothly reload the live preview frame in place.
       if (focus.type === 'done' && focus.branch) {
         const t = window.setTimeout(refreshFrame, 350);
         return () => window.clearTimeout(t);
@@ -167,9 +143,7 @@ export function Workbench({
     }
   }, [focus, load, refreshFrame]);
 
-  // Preview readiness, so a blank iframe is never an unexplained white box:
-  // it reads as "starting" until the app is actually up AND the frame has
-  // painted, or "crashed" when the server reports it stopped with errors.
+  // Preview readiness, so a blank iframe is never an unexplained white box: it reads as "starting" until the.
   const [frameLoaded, setFrameLoaded] = useState(false);
   const [clientErrors, setClientErrors] = useState<string[]>([]);
   // Bumped to force the iframe to reload (the "up but blank" escape hatch).
@@ -658,11 +632,7 @@ export function Workbench({
   );
 }
 
-/**
- * Covers the preview iframe while it is anything but a painted, running app,
- * so a white rectangle is never ambiguous: a spinner means "still starting",
- * a red panel with the captured errors means "it crashed".
- */
+/** Covers the preview iframe while it is anything but a painted, running app, so a white rectangle is never. */
 function PreviewOverlay({ status, app, errors, busy, onRestart }: {
   status: 'crashed' | 'failed' | 'starting';
   app: PreviewApp | null;
@@ -723,8 +693,7 @@ function PreviewOverlay({ status, app, errors, busy, onRestart }: {
   );
 }
 
-/** One repo under the app: its name, the branch Live runs (a select), push,
- *  and below it the collapsible one-line build & runtime log stream. */
+/** One repo under the app: its name, the branch Live runs (a select), push, and below it the collapsible. */
 function RepoLine({
   repo, git, disabled, canPush, canPushMain, onBranch, onCommit, onPush, onPushMain, selectable, selected, onSelect,
   app, logBucket, pending, shown, onRun, onStop, onPreview, projectId, moving, pushing, committing, note, onDismissNote,

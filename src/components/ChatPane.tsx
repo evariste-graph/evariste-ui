@@ -1,44 +1,4 @@
-/**
- * ``<ChatPane />`` — persistent right-rail Évariste chat.
- *
- * The chat gets its own flex column in ``AppShell`` — never fully
- * hidden, resizable, collapsible to a thin rail (the rail is still
- * a hit target, so one click re-expands).
- *
- * The split model uses three columns = ``<Sidebar> | <Outlet> |
- * <ChatPane>``. ``flex-shrink-0`` on the pane means content
- * never overflows under it; a drag-handle on the left edge lets
- * the user tune the width live.
- *
- * Width persistence
- * -----------------
- * The pane width + collapsed state live in localStorage so a
- * reload keeps the user's layout. Both are capped so a careless
- * drag can't eat the whole viewport: ``MIN_WIDTH=320``,
- * ``MAX_WIDTH=640``.
- *
- * ⌘K behaviour
- * ------------
- * Still works. On an expanded pane it focuses the composer. On a
- * collapsed pane it re-expands AND focuses. ``Esc`` collapses
- * the pane (doesn't close an app surface — the pane is never
- * closed in the drawer sense).
- *
- * Agent-shaped messages
- * ---------------------
- * Each turn carries optional ``branch`` + ``changes`` from the
- * checkout the ask endpoint edited. While that turn runs, the
- * activity socket names the file the machine is in.
- *
- * React notes (for anyone new to the file)
- * ----------------------------------------
- * * The pane only mounts on a project page; ``AppShell`` passes
- *   that project's id as a prop.
- * * ``useEffect(() => { ... }, [])`` with an empty dep array runs
- *   once at mount. We use that to attach ⌘K / Esc listeners.
- * * The drag handle attaches ``mousemove`` to ``document`` only
- *   while dragging, so there is zero cost outside of a drag.
- */
+/** ``<ChatPane />`` — persistent right-rail Évariste chat. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
@@ -138,14 +98,7 @@ const following = new Set<string>();
 // rejection never rolls back the transcript or flashes an error banner.
 const userStopped = new Set<string>();
 
-// ────────────────────────────────────────────────────────────────────
 // Pane state + driver hook
-// ────────────────────────────────────────────────────────────────────
-// Width + collapsed state live in localStorage so the layout
-// survives reloads. The hook also owns the global ⌘K / Esc
-// listeners — the pane itself is a dumb renderer that reads what
-// the hook returns, so AppShell can mount everything in a single
-// top-level call (nested listeners race on Safari).
 
 const _WIDTH_STORAGE = 'evariste.chat.pane.width';
 const _COLLAPSED_STORAGE = 'evariste.chat.pane.collapsed';
@@ -154,16 +107,7 @@ export const CHAT_PANE_MAX_WIDTH = 640;
 export const CHAT_PANE_RAIL_WIDTH = 36;
 const _DEFAULT_WIDTH = 420;
 
-/** State for the persistent chat pane.
- *
- *  Returns ``{width, collapsed, toggle, expand, collapse,
- *  focusComposerRequested}`` + registers ⌘K + Esc listeners.
- *  ``focusComposerRequested`` is a counter that increments every
- *  time ⌘K is pressed — the pane watches it and refocuses its
- *  composer when the counter changes, which gives us
- *  "⌘K-focuses-even-when-already-open" behaviour without extra
- *  wiring.
- */
+/** State for the persistent chat pane. */
 export function useChatPane() {
   const [width, setWidthRaw] = useState<number>(() => {
     const stored = localStorage.getItem(_WIDTH_STORAGE);
@@ -205,9 +149,6 @@ export function useChatPane() {
     function onKey(e: KeyboardEvent) {
       const isAccel = e.metaKey || e.ctrlKey;
       // ⌘K / Ctrl-K: expand (if collapsed) + focus composer.
-      // Never COLLAPSES — the pane is a persistent surface so the
-      // only "away" affordance is Esc (which drops focus / collapses
-      // if already focused).
       if (isAccel && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCollapsedRaw(false);
@@ -247,9 +188,7 @@ type ChatPaneProps = {
   focusComposerRequested: number;
 };
 
-// ────────────────────────────────────────────────────────────────────
 // Main component
-// ────────────────────────────────────────────────────────────────────
 
 export function ChatPane({
   projectId,
@@ -262,36 +201,16 @@ export function ChatPane({
 }: ChatPaneProps) {
   const api = useApi();
 
-  // ── Model picker state ─────────────────────────────────────────
-  // Only the picked model lives in component state now. The paired
-  // BYOK key is read on-demand from localStorage (set via the
-  // Integrations page) — we don't mirror it into React state
-  // because:
-  //   * the key is a secret; keeping it off the render tree
-  //     reduces the surface where it can leak into a devtools
-  //     snapshot or a crash report;
-  //   * cross-tab edits in Integrations should surface here
-  //     without needing a ``storage`` event listener — the next
-  //     send() call reads fresh.
-  //
-  // ``useState(() => ...)`` is lazy initialisation: the function
-  // runs ONCE on mount, so the sync ``localStorage.getItem`` cost
-  // doesn't repeat per render.
+  // Model picker state Only the picked model lives in component state now.
   const [model, setModel] = useState<string>(() => initialModelId());
   useEffect(() => { rememberModel(model); }, [model]);
 
-  // Which providers currently have a key.  We re-read on every
-  // model change AND whenever a storage event fires (another tab
-  // / the Integrations page in a split window edits a key).
-  // ``useState`` seeded lazily, kept in sync via effect.
+  // Which providers currently have a key.
   const [connected, setConnected] = useState<string[]>(
     () => connectedProviders(),
   );
   useEffect(() => {
-    // ``storage`` events only fire on OTHER tabs, not the current
-    // one.  Within the same tab, the Integrations page lives on
-    // a different route and the ChatPane re-mounts on route
-    // changes anyway — the initial state covers that path.
+    // ``storage`` events only fire on OTHER tabs, not the current one.
     const onStorage = (e: StorageEvent) => {
       if (e.key && e.key.startsWith('evariste.llm.')) {
         setConnected(connectedProviders());
@@ -355,26 +274,17 @@ export function ChatPane({
     });
   }, [hosted, hostedListSize]);
 
-  // ``provider`` is derived from the picked model via the catalog
-  // reverse lookup; falls back to 'openai' if the stored model id
-  // isn't in the catalog any more (user downgraded the frontend,
-  // etc.) so send() can still name something.
+  // ``provider`` is derived from the picked model via the catalog reverse lookup; falls back to 'openai' if.
   const provider = useMemo(
     () => providerForModel(model) ?? 'openai',
     [model],
   );
 
-  // ── Generation settings ─────────────────────────────────────────
-  // Reasoning, output length and temperature, saved across sessions.
-  // ``paramsFor`` drops what the picked model does not accept.
+  // Generation settings Reasoning, output length and temperature, saved across sessions.
   const [gen, setGen] = useState<GenSettings>(() => loadGenSettings());
   useEffect(() => { saveGenSettings(gen); }, [gen]);
 
-  // ── Conversation state ──────────────────────────────────────────
-  // One conversation is one change on its own branch. The first reply
-  // names the branch; later turns send it back. It lives in the
-  // per-project chat store, not here: leaving the page keeps the
-  // transcript, the queue and a running turn, whose reply still lands.
+  // Conversation state One conversation is one change on its own branch.
   const chat = useChat(projectId);
   const history = useChatHistory(projectId);
   const { messages, branch, choice, queue, busy, live, error } = chat;
@@ -382,11 +292,7 @@ export function ChatPane({
   const setError = useCallback((e: string | null) => updateChat(projectId, { error: e }, { persist: false }),
     [projectId]);
 
-  // ── Live turn ───────────────────────────────────────────────────
-  // While a turn runs, the server streams thinking, answer text and
-  // each tool call over the project socket. Chunks are joined into
-  // ``pending`` and written to the store once per animation frame, so
-  // a fast stream costs one render per frame instead of one per chunk.
+  // Live turn While a turn runs, the server streams thinking, answer text and each tool call over the project.
   const pending = useRef<TraceItem[] | null>(null);
   const frame = useRef(0);
   // The project on screen now; a turn started on another one must not
@@ -435,9 +341,7 @@ export function ChatPane({
   // the chat line and the canvas glow stay in step.
   const { focus } = useProjectActivity(projectId, onChat);
 
-  /** Read a sent turn back from the server until it ends; ``null`` when the
-   *  server never saw it. While it runs, the saved trace fills the live view
-   *  (the socket's stream wins when it is ahead). */
+  /** Read a sent turn back from the server until it ends; ``null`` when the server never saw it. */
   const follow = useCallback(async (pid: string, cid: string, turnId: string): Promise<ChatTurnState | null> => {
     for (let tries = 0; tries < 2400; tries++) {
       let row: ChatTurnState;
@@ -517,9 +421,7 @@ export function ChatPane({
     });
   }, [follow]);
 
-  // Hydrate full conversation history from the server so signing in from
-  // another laptop immediately shows every project chat and resumes any
-  // turn still running on the backend.
+  // Hydrate full conversation history from the server so signing in from another laptop immediately shows.
   const [syncingChats, setSyncingChats] = useState(false);
   useEffect(() => {
     for (const { chatId, turnId, mode: turnMode } of unansweredTurns(projectId)) {
@@ -600,9 +502,7 @@ export function ChatPane({
   useEffect(() => { void refreshRepos(); }, [refreshRepos, git.state]);
   const { switchTo, show: showView } = git;
 
-  /** Move the chat to ``c``. Picked branches are checked out now, with Live
-   *  and the graph when ``views``; a new branch is cut on the next turn
-   *  that edits, and Live and the graph then follow the chat. */
+  /** Move the chat to ``c``. */
   const changeBranch = useCallback(async (c: BranchChoice, views: boolean) => {
     const keep = c.kind === 'new' && !c.name;
     updateChat(projectId, keep ? { choice: c } : { choice: c, branch: null });
@@ -624,26 +524,18 @@ export function ChatPane({
   // A turn waiting on the branch check's answer.
   const [held, setHeld] = useState<
     { text: string; mode: ChatMode; files: Joined[]; warning: BranchWarning } | null>(null);
-  // The queued row open for rewrite. ``id`` is the queue item; ``text`` is
-  // the draft. A new object on each keystroke is fine: this is local state,
-  // not the store, so the saved queue stays put until Save.
+  // The queued row open for rewrite.
   const [editing, setEditing] = useState<{ id: number; text: string } | null>(null);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  // ``focusComposerRequested`` is a tick the parent increments
-  // whenever ⌘K is pressed. Watching it (not ``collapsed``)
-  // means ⌘K focuses the composer even when the pane is already
-  // expanded — the whole point of a persistent-pane shortcut.
+  // ``focusComposerRequested`` is a tick the parent increments whenever ⌘K is pressed.
   useEffect(() => {
     if (collapsed) return;
     queueMicrotask(() => composerRef.current?.focus());
   }, [focusComposerRequested, collapsed]);
 
-  // ── Resize handle ───────────────────────────────────────────────
-  // ``mousemove`` is attached to ``document`` ONLY during a drag
-  // so there is zero cost outside of one. The parent owns the
-  // width state; we just report new values via ``onSetWidth``.
+  // Resize handle ``mousemove`` is attached to ``document`` ONLY during a drag so there is zero cost outside.
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
     if (!dragging) return;
@@ -671,12 +563,7 @@ export function ChatPane({
   const contentRef = useRef<HTMLDivElement | null>(null);
   useStickToBottom(scrollRef, contentRef, !collapsed);
 
-  // ── Queue ───────────────────────────────────────────────────────
-  // Messages written while a turn runs wait here and go one by one,
-  // each with the mode and files it was written with. An error pauses
-  // the queue instead of sending the rest into the same failure.
-  // ``editing`` holds the row being rewritten. The drain skips the head
-  // while that row is open, so the sent text is the saved one.
+  // Queue Messages written while a turn runs wait here and go one by one, each with the mode and files it was.
   const saveEdit = () => {
     if (!editing) return;
     const text = editing.text.trim();
@@ -768,8 +655,7 @@ export function ChatPane({
     }
   }, [api, projectId]);
 
-  /** Send a waiting/queued job immediately: if another turn is currently working,
-   *  stop it cleanly first and dispatch this queued turn right away. */
+  /** Send a waiting/queued job immediately: if another turn is currently working, stop it cleanly first and. */
   const sendQueuedNow = async (q: QueuedTurn) => {
     if (editing?.id === q.id) setEditing(null);
     const cid = getActiveChatId(projectId);
@@ -785,10 +671,7 @@ export function ChatPane({
     suppressAutoDrain.current = false;
     void send(q.text, q.mode, q.attachments, true, cid);
   };
-  // Reload restores the queue and forces ``busy`` false. Sending on that
-  // first idle paint put the queued text into the transcript. ``armed``
-  // flips only when a turn ends here, or the user hits Resume. A ref
-  // keeps that across renders without drawing the pane again.
+  // Reload restores the queue and forces ``busy`` false.
   const wasBusy = useRef(false);
   const wasError = useRef<string | null>(null);
   const armed = useRef(false);
@@ -822,9 +705,7 @@ export function ChatPane({
     void send(next.text, next.mode, next.attachments);
   }, [busy, error, queue, send, projectId, editing]);
 
-  // Asked from elsewhere on the page (Findings "Investigate" / "Fix"). The ref
-  // holds this render's ``send`` and ``busy``, so the listener, added once,
-  // never calls a stale one.
+  // Asked from elsewhere on the page (Findings "Investigate" / "Fix").
   const askRef = useRef<(a: ChatAsk) => void>(() => {});
   askRef.current = (a) => {
     if (a.projectId !== projectId) return;
@@ -865,9 +746,7 @@ export function ChatPane({
     setHistoryOpen(false);
   }), [projectId, onExpand]);
 
-  /** ``turnMode`` overrides the picked mode for one turn (Build the plan);
-   *  ``files`` are the queued turn's own attachments. ``checked``: the
-   *  branch check was answered, send without asking again. */
+  /** ``turnMode`` overrides the picked mode for one turn (Build the plan); ``files`` are the queued turn's own. */
   async function send(
     text: string,
     turnMode: ChatMode = mode,
@@ -885,11 +764,7 @@ export function ChatPane({
         return;
       }
     }
-    // Read the paired BYOK key fresh — it may have been added or
-    // changed on the Integrations page since the pane mounted.
-    // No key on a hosted provider runs on Évariste's key, paid from the
-    // account's credits; the server answers 402 when none is left.
-    // Cursor runs on the server's key, so the browser holds none.
+    // Read the paired BYOK key fresh — it may have been added or changed on the Integrations page since the pane.
     const apiKey = provider === 'cursor' ? '' : getProviderKey(provider);
     if (provider !== 'cursor' && !apiKey && !HOSTED_PROVIDERS.includes(provider)) {
       setError(
@@ -898,9 +773,7 @@ export function ChatPane({
       );
       return;
     }
-    // Every write below goes to the store under ``pid``, the project
-    // and conversation this turn started on, so the reply lands there
-    // even if the pane unmounted or moved to another project meanwhile.
+    // Every write below goes to the store under ``pid``, the project and conversation this turn started on, so.
     const pid = projectId;
     const cid = chatIdOverride ?? getActiveChatId(pid);
     const targetState = getChat(pid, cid);
@@ -928,10 +801,7 @@ export function ChatPane({
     composerRef.current?.setText('');
     setAttachments([]);
 
-    // Only include turns scoped to the same project in the LLM
-    // history — mixing project contexts would just confuse the
-    // model. Matches how Cursor-the-product scopes transcripts
-    // per workspace.
+    // Only include turns scoped to the same project in the LLM history — mixing project contexts would just.
     const historyMsgs: AskMessage[] = nextMsgs
       .filter((m) => !m.project_id || m.project_id === pid)
       .map((m) => ({ role: m.role, content: m.content }));
@@ -949,10 +819,7 @@ export function ChatPane({
         messages: historyMsgs,
         mode: turnMode,
         auto_model: autoModel,
-        // Picked branches go every turn. A new branch is the server's to
-        // name; later turns send it back. A read-only first turn reports
-        // the current branch, which is not one to send back.
-        // A name typed for the new branch is used on the first turn that edits.
+        // Picked branches go every turn.
         ...(effectiveChoice.kind === 'pick'
           ? { repo_branches: effectiveChoice.branches }
           : effectiveBranch?.startsWith('evariste/') ? { branch: effectiveBranch }
@@ -1038,16 +905,7 @@ export function ChatPane({
     }
   }
 
-  // ────────────────────────────────────────────────────────────────
   // Render
-  // ────────────────────────────────────────────────────────────────
-  // Two render modes:
-  //   * collapsed — a 36-px vertical rail with a message icon.
-  //     Clicking anywhere on the rail re-expands the pane.
-  //   * expanded — full chat UI, docked right, resizable via the
-  //     drag handle on the left edge.
-  // In BOTH modes the component is mounted — so composer draft,
-  // scroll position, and conversation history survive collapse.
 
   const sendRef = useRef(send);
   sendRef.current = send;
@@ -1378,9 +1236,7 @@ export function ChatPane({
                     aria-label="Edit queued message"
                     onChange={(e) => setEditing({ id: q.id, text: e.target.value })}
                     onKeyDown={(e) => {
-                      // Enter saves, Shift+Enter keeps a newline, Escape
-                      // drops the draft and leaves the queued text as it was.
-                      // ``isComposing``: Enter that confirms an IME word must not save.
+                      // Enter saves, Shift+Enter keeps a newline, Escape drops the draft and leaves the queued text as it was.
                       if (e.key === 'Escape') { e.preventDefault(); setEditing(null); return; }
                       if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
                       e.preventDefault();

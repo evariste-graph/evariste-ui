@@ -1,25 +1,4 @@
-/**
- * Button primitive — pill shape (``rounded-full``), flat
- * fill, glow only on the primary CTA.
- *
- * Variants
- *   primary    violet solid, used for the main CTA on each page
- *   secondary  ghost-filled panel row — the default
- *   ghost      no fill, no border — for inline actions
- *   danger     red — destructive confirmations only
- *
- * Sizes
- *   sm  h-7   icon-row density
- *   md  h-8   default
- *   lg  h-9   hero CTA on a mostly-empty page
- *
- * React/TS notes:
- *   - ``Record<Variant, string>`` gives us a typed lookup table so
- *     a typo in a variant name breaks compile.
- *   - ``React.ComponentProps<'button'>`` means every native button
- *     prop (``onClick``, ``aria-*``, ``type``, ``disabled``) works
- *     without being re-declared here.
- */
+/** Button primitive — pill shape (``rounded-full``), flat fill, glow only on the primary CTA. */
 import { Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 

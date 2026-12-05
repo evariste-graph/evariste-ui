@@ -1,8 +1,4 @@
-/**
- * Right-hand detail for a stat, a symbol, or one edge.
- *
- * The graph stays put. This panel is what a click opens.
- */
+/** Right-hand detail for a stat, a symbol, or one edge. */
 import type { GraphEdge, GraphNode, ProjectGraph } from '../../api/types';
 import { NodeInsight } from './NodeInsight';
 

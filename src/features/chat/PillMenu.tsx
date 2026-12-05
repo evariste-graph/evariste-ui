@@ -1,11 +1,4 @@
-/**
- * The composer's pill picker: a rounded pill that opens a menu upward,
- * since the composer sits at the bottom of the screen. Mode, model and
- * reasoning all use it, so the three read as one row of controls.
- *
- * Options can be grouped under a small header (models by provider).
- * Escape or a click outside closes the menu.
- */
+/** The composer's pill picker: a rounded pill that opens a menu upward, since the composer sits at the bottom. */
 import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 

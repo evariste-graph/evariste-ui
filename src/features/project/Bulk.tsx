@@ -1,11 +1,4 @@
-/**
- * Picking several repos at once, for Live and the Git tab.
- *
- * ``useSelection(keys)`` holds the ticked repo names; a name that left
- * the list (a repo detached) drops out on its own. ``BulkBar`` is the
- * strip that appears once something is ticked, with the actions for the
- * picked repos.
- */
+/** Picking several repos at once, for Live and the Git tab. */
 import { useCallback, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 

@@ -1,8 +1,4 @@
-/**
- * Shared SSE client for Live build logs (one stream per project).
- *
- * EventSource cannot set Authorization, so the session token rides in ``?token=``.
- */
+/** Shared SSE client for Live build logs (one stream per project). */
 import { useAppAuth } from '../../auth/useAppAuth';
 import { useEffect, useState } from 'react';
 

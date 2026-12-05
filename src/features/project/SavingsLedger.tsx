@@ -1,8 +1,4 @@
-/**
- * One row per agent turn: what was asked, which graph tools answered
- * it, what changed, and what that saved against opening the files.
- * Clicking a row opens how Évariste helped and how the number was reached.
- */
+/** One row per agent turn: what was asked, which graph tools answered it, what changed, and what that saved. */
 import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 
@@ -118,8 +114,7 @@ function hasDetail(d: SavingsLogRow['detail']): d is SavingsDetail {
   return 'steps' in d;
 }
 
-/** A graph answer was measured, but its snapshot carried no source text.
- * Zero here means "no baseline", not "the graph saved nothing". */
+/** A graph answer was measured, but its snapshot carried no source text. */
 function baselineMissing(row: SavingsLogRow): boolean {
   return hasDetail(row.detail)
     && row.detail.graph_tokens > 0

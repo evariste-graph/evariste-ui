@@ -1,12 +1,4 @@
-/**
- * Files joined to a chat turn.
- *
- * Two sources: a file of the project checkout, sent as its ``path`` and
- * read by the server on the turn's branch; or a file from the user's
- * computer (picked, dropped or pasted), uploaded to the server, which
- * keeps it in the database and reads its type from the bytes. Text is
- * put in the prompt; images and PDFs go to the model beside it.
- */
+/** Files joined to a chat turn. */
 import {
   FileCode2, FileText, FolderGit2, Laptop, Loader2, Paperclip, Search, X,
 } from 'lucide-react';
@@ -20,8 +12,7 @@ export const MAX_ATTACHMENTS = 10;
 /** The server refuses bigger files; checking here saves the upload. */
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-/** An attachment as the composer shows it: ``kind`` and an image
- *  ``preview`` (a local object URL) are for display, never sent. */
+/** An attachment as the composer shows it: ``kind`` and an image ``preview`` (a local object URL) are for. */
 export type Joined = Attachment & { kind?: ChatFile['kind']; preview?: string };
 
 /** What the ask body carries: the source field only. */

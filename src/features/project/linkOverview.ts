@@ -1,21 +1,4 @@
-/**
- * The overview of who calls which route, laid out as a hub.
- *
- * The repo that receives the calls (the API) sits in the middle;
- * every repo that calls it gets a column on the left or the right.
- * Depth picks the grain:
- *
- *   1  caller modules  ↔  backend routers
- *   2  caller modules  ↔  routes
- *   3  caller functions ↔  routes
- *
- * and a click on a module opens just that one a level deeper. Lines
- * between the same pair of boxes merge into one, thicker line.
- *
- * A caller column longer than ``MAX_ROWS`` folds: its callers gather by
- * the backend router they call most, one row per router, and a click on
- * that row opens it in place (its id joins ``open`` like a module's).
- */
+/** The overview of who calls which route, laid out as a hub. */
 import type { GraphNode, ProjectGraph } from '../../api/types';
 
 export type OverviewDepth = 1 | 2 | 3;

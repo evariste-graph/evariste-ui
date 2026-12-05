@@ -1,7 +1,4 @@
-/**
- * An Expo app as Live runs it, opened natively: a QR code for Expo Go on a
- * phone, and the `evariste sim` line that opens it in the iOS Simulator.
- */
+/** An Expo app as Live runs it, opened natively: a QR code for Expo Go on a phone, and the `evariste sim`. */
 import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Laptop, Smartphone } from 'lucide-react';

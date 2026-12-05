@@ -1,6 +1,4 @@
-/**
- * ``/projects/:id`` — Single-Project Local Workspace view.
- */
+/** ``/projects/:id`` — Single-Project Local Workspace view. */
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Pencil } from 'lucide-react';

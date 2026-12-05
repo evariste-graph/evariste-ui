@@ -1,6 +1,4 @@
-/**
- * Pure turn & message helpers shared by ``ChatPane`` and ``ChatMessages``.
- */
+/** Pure turn & message helpers shared by ``ChatPane`` and ``ChatMessages``. */
 import type { AskResponse, ChatMode, ChatTurnState } from '../../api/types';
 import type { StoredMessage } from './chatStore';
 import type { TraceItem } from './Trace';
@@ -16,8 +14,7 @@ export type FileChange = {
 /** A chat message; lives in the per-project store so it survives navigation. */
 export type UIMessage = StoredMessage;
 
-/** The assistant message of a finished turn. The final answer replaces the
- *  streamed text; what came before it (thinking, steps, narration) is the trace. */
+/** The assistant message of a finished turn. */
 export function answerOf(
   resp: AskResponse,
   streamed: TraceItem[],
@@ -46,9 +43,7 @@ export function answerOf(
   };
 }
 
-/** Preserve whatever a turn had already streamed when it stopped mid-answer,
- *  so reloading or stopping mid-answer keeps the partial text and trace on
- *  screen and lets the user click Keep going. */
+/** Preserve whatever a turn had already streamed when it stopped mid-answer, so reloading or stopping. */
 export function partialAnswerOf(
   streamed: TraceItem[],
   pid: string,

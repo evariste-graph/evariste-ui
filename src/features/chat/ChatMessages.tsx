@@ -1,10 +1,4 @@
-/**
- * Transcript and message rendering components for ``<ChatPane />``.
- *
- * ``ChatTranscript``, ``MessageBubble``, ``ChangesBlock``, and ``FinishedTrace``
- * are wrapped in ``React.memo`` with a module-level ``REMARK_PLUGINS`` array so
- * typing in ``ComposerBox`` never re-parses Markdown or diffs.
- */
+/** Transcript and message rendering components for ``<ChatPane />``. */
 import { memo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -318,10 +312,7 @@ export const ChangesBlock = memo(function ChangesBlock({ changes }: { changes: F
   );
 });
 
-/**
- * Above a finished answer: which Évariste tools it used, always shown,
- * and the rest of the work folded into one line that opens the trace.
- */
+/** Above a finished answer: which Évariste tools it used, always shown, and the rest of the work folded into. */
 export const FinishedTrace = memo(function FinishedTrace({ items }: { items: TraceItem[] }) {
   const [open, setOpen] = useState(false);
   const usage = evaristeUsage(items);

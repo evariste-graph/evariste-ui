@@ -1,10 +1,4 @@
-/**
- * Conceptual Knowledge Graph viewer (tab next to Matrix in ArchitectureMap).
- *
- * Visualizes Évariste's 2-tier retrieval topology:
- *   Prompt ─► Knowledge Graph (Concepts: Domain, Feature, Invariant, Intent, Doc)
- *          ─► Code Graph & AST Nodes (exact file, line range, ast_kind, ast_path, byte offsets)
- */
+/** Conceptual Knowledge Graph viewer (tab next to Matrix in ArchitectureMap). */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,

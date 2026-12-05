@@ -1,9 +1,4 @@
-/**
- * LLM Providers configuration page (BYOK · browser-only).
- *
- * Keys are stored in the browser's localStorage and sent directly on local
- * chat requests.
- */
+/** LLM Providers configuration page (BYOK · browser-only). */
 import { useState } from 'react';
 import { Key, Plug, Trash2 } from 'lucide-react';
 

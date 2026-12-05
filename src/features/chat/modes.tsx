@@ -1,8 +1,4 @@
-/**
- * Chat modes, as in Cursor: Agent edits, Ask and Plan only read, Debug
- * finds the root cause before it fixes. The server enforces read-only
- * (no write tools, stray edits stashed); this file only names and picks.
- */
+/** Chat modes, as in Cursor: Agent edits, Ask and Plan only read, Debug finds the root cause before it fixes. */
 import {
   Bug, Infinity as InfinityIcon, ListChecks, MessageCircleQuestion, type LucideIcon,
 } from 'lucide-react';

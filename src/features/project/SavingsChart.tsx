@@ -1,13 +1,4 @@
-/**
- * Graph savings over time, from ``GET /user/savings/history``.
- *
- * Each day is one bar as tall as the turns would have cost opening
- * files. The solid part is what the graph reads actually cost; the
- * hatched part on top is what they spared. Under the chart, what the
- * graph store keeps: memories, snapshots, nodes, flags.
- *
- * Without ``projectId`` it sums every project of the account.
- */
+/** Graph savings over time, from ``GET /user/savings/history``. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Brain, Flag, History, Network, type LucideIcon } from 'lucide-react';
 
@@ -265,8 +256,7 @@ function Legend({ swatch, label }: { swatch: React.CSSProperties; label: string 
   );
 }
 
-/** One figure of what the graph keeps: the label with its icon drawn
- *  bare beside it, the number, and one line on what it means. */
+/** One figure of what the graph keeps: the label with its icon drawn bare beside it, the number, and one line. */
 function Knowledge({ icon: Icon, label, value, insight, warn = false }: {
   icon: LucideIcon;
   label: string;

@@ -1,7 +1,4 @@
-/**
- * Project Environment — Secrets & Parameters grouped by service,
- * with an explicit Service + File column on every row.
- */
+/** Project Environment — Secrets & Parameters grouped by service, with an explicit Service + File column on. */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Boxes, Check, Copy, Database, Eye, EyeOff, FileCode2, KeyRound, Link2,
@@ -332,10 +329,7 @@ export function EnvironmentPanel({ projectId }: { projectId: string }) {
     }
   }
 
-  /**
-   * Base URLs that still point at a remote host, but we know the matching
-   * Live preview address (e.g. BaseURL__backadmin → this project's Live API).
-   */
+  /** Base URLs that still point at a remote host, but we know the matching Live preview address (e.g.. */
   const pendingLiveUrls = useMemo(() => {
     const byName = new Map<string, { liveUrl: string; liveService: string }>();
     for (const g of groups) {

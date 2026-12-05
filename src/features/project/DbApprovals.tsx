@@ -1,11 +1,4 @@
-/**
- * Writes and migrations the chat asked for on a guarded (production)
- * database. Nothing runs until a person clicks Approve here; the server
- * then runs exactly the SQL shown.
- *
- * Sticky above the composer: pending + running only. Rejected cards leave
- * immediately; failed ones stay until Dismiss so the error can be read.
- */
+/** Writes and migrations the chat asked for on a guarded (production) database. */
 import { useCallback, useEffect, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Database, Loader2, ShieldAlert, X } from 'lucide-react';
 

@@ -1,10 +1,4 @@
-/**
- * The project as a dependency matrix: every box is a row and a column,
- * a filled cell means the row uses the column. Rows are grouped by repo
- * then layer, so the coloured squares on the diagonal are each repo
- * talking to itself and anything off them crosses repos. Unlike a
- * drawing, it never overlaps however many boxes there are.
- */
+/** The project as a dependency matrix: every box is a row and a column, a filled cell means the row uses the. */
 import { useMemo, useState } from 'react';
 
 import type { ArchCluster, ArchEdge, ArchLayer, ArchitectureView } from '../../api/client';

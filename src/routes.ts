@@ -1,7 +1,4 @@
-/**
- * Route path constants — one source of truth for every URL the SPA
- * knows about.
- */
+/** Route path constants — one source of truth for every URL the SPA knows about. */
 export const BASENAME = '/app';
 
 export function routerPath(browserPath: string): string {

@@ -1,14 +1,4 @@
-/**
- * Pill — tiny inline chip. Linear-density: 11px font, 2px vertical
- * padding, no border by default.
- *
- * Variants map to brand semantic colours:
- *   neutral  grey — "unassigned"
- *   success  green — "active", "connected"
- *   warning  amber — "pending"
- *   danger   red — "revoked"
- *   accent   violet — informational
- */
+/** Pill — tiny inline chip. */
 import type { ReactNode } from 'react';
 
 type Variant = 'neutral' | 'success' | 'warning' | 'danger' | 'accent';

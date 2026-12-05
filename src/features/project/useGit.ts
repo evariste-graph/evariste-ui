@@ -1,10 +1,4 @@
-/**
- * The project's git versions, one store per project shared by every
- * screen that shows them (Git tab, graph chips, Repos, Live, the chat's
- * branch check). It loads once; a change made anywhere updates them all.
- * The server reads branches as last fetched, so a load never waits on
- * GitHub; only ``load(true)`` (the Fetch button) asks the remotes.
- */
+/** The project's git versions, one store per project shared by every screen that shows them (Git tab, graph. */
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 import { useApi, type GitMoveResult, type GitState, type GitView, type RepoGit } from '../../api/client';
@@ -88,9 +82,7 @@ export function useGit(projectId: string) {
     }
   }, [projectId]);
 
-  /** ``moveChat`` (on unless the chat itself asks): the open conversation
-   *  then works on what is checked out, instead of sending its old branch
-   *  back on the next turn and undoing the switch. */
+  /** ``moveChat`` (on unless the chat itself asks): the open conversation then works on what is checked out. */
   const switchTo = useCallback(
     async (branch: string, repo?: string | null,
            { moveChat = true, ...opts }: { create?: boolean; views?: GitView[]; moveChat?: boolean } = {}) => {
@@ -130,8 +122,7 @@ export function useGit(projectId: string) {
   };
 }
 
-/** Point the open conversation at each repo's checked-out branch, unless a
- *  turn is running (it holds the branch it started on). */
+/** Point the open conversation at each repo's checked-out branch, unless a turn is running (it holds the. */
 function followCheckout(projectId: string, state: GitState) {
   if (getChat(projectId).turn) return;
   const branches = Object.fromEntries(state.repos.filter((r) => r.current).map((r) => [r.repo, r.current]));

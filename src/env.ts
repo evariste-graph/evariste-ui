@@ -1,6 +1,4 @@
-/**
- * Environment configuration for Évariste UI (local single-project mode).
- */
+/** Environment configuration for Évariste UI (local single-project mode). */
 
 interface EvaristeEnv {
   VITE_LOCAL_MODE?: string;

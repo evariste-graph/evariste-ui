@@ -1,15 +1,4 @@
-/**
- * Live "where the agent is working" socket.
- *
- * Each read or write is published on ``/user/projects/{id}/activity``. This module
- * shares ONE WebSocket per ``projectId`` across every mounted caller
- * (ChatPane, LiveChip, ArchitectureMap, GraphView, Workbench) so the
- * browser does not open 4–5 duplicate sockets and parse every event
- * 4–5 times.
- *
- * Browsers cannot set an Authorization header on a WebSocket, so the
- * session token travels as ``?token=``.
- */
+/** Live "where the agent is working" socket. */
 import { useAppAuth } from '../../auth/useAppAuth';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { DbApprovalView } from '../../api/client';
@@ -44,8 +33,7 @@ export type WorkEvent = {
   verified?: number;
 };
 
-/** A chat turn as it happens: thinking and answer text, and each tool call.
- *  ``evariste`` marks a call into Évariste's graph tools. */
+/** A chat turn as it happens: thinking and answer text, and each tool call. */
 export type ChatEvent =
   | { type: 'chat'; kind: 'thinking' | 'text' | 'status'; text: string }
   | { type: 'chat'; kind: 'step'; tool: string; target: string; evariste?: boolean };

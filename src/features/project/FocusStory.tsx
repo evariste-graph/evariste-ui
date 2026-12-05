@@ -1,11 +1,4 @@
-/**
- * The focus view: one request in four fixed columns. Cards say what a
- * symbol is and where it lives; the route card carries its contract
- * (what FastAPI injects, the body, the response model, the tables it
- * reads or writes, and what the stack audit flags). Lines are labelled
- * with what they mean: ``fetch`` across the gap, ``injects`` for
- * dependencies, ``calls`` for the rest.
- */
+/** The focus view: one request in four fixed columns. */
 import type { ReactNode } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { Handle, Position, type Edge as RFEdge, type Node as RFNode, type NodeProps } from 'reactflow';

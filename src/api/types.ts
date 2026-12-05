@@ -1,20 +1,4 @@
-/**
- * Response shapes for every backend endpoint consumed by the SPA.
- *
- * These are hand-typed against the Pydantic models in
- * ``evariste.server.routers._schemas`` (backend repo).
- * ``@hey-api/openapi-ts`` can regenerate the file from the
- * backend's ``openapi.json`` via ``npm run generate:api`` — the
- * hand-written shapes stay authoritative until we flip over to
- * the generated client.
- *
- * Keeping types separate from the fetch call sites in
- * ``./client.ts`` matters for Évariste's static TypeScript visitor:
- * the HTTP linker only cares about call-site literals, so pulling
- * the type declarations out of ``client.ts`` makes that file's
- * graph node a tight set of ``fetch("/user/...", …)`` sites
- * instead of a mixed types-and-calls grab-bag.
- */
+/** Response shapes for every backend endpoint consumed by the SPA. */
 
 /** Return of ``GET /user/me``. */
 export type Me = {
@@ -64,8 +48,7 @@ export type ProfilePatch = Partial<Pick<Profile, 'first_name' | 'last_name' | 'h
 /** Who paid the model vendor for a turn. */
 export type UsageSource = 'hosted' | 'byok' | 'cursor';
 
-/** One model under one payer (``ModelUsage``). ``cost_usd`` is the vendor's
- *  list price; ``billed_usd`` is what Évariste charged. */
+/** One model under one payer (``ModelUsage``). */
 export type ModelUsage = {
   model: string;
   provider: string;
@@ -203,14 +186,9 @@ export type AuditPage = {
   next_cursor: number | null;
 };
 
-// ---------------------------------------------------------------------------
 // Projects — user-visible grouping of repos.
-// ---------------------------------------------------------------------------
-// Mirrors ``ProjectRead`` / ``ProjectDetail`` / ``RepoRead`` from
-// ``evariste.server.routers.projects`` + ``..models``.
 
-/** One row of ``GET /user/projects`` (``ProjectListItem``). ``savings``
- *  is absent on create / patch replies, hence optional. */
+/** One row of ``GET /user/projects`` (``ProjectListItem``). */
 export type Project = {
   id: string;
   name: string;
@@ -321,8 +299,7 @@ export type ArchEdge = {
   weight: number;
 };
 
-/** ``GET /user/projects/{id}/architecture``. ``index`` maps a symbol id
- *  to the cluster that holds it, so live activity can light boxes. */
+/** ``GET /user/projects/{id}/architecture``. */
 export type ArchitectureView = {
   version: string | null;
   layers: ArchLayer[];
@@ -475,8 +452,7 @@ export type SavingsDetail = {
   /** Spared tokens at the model's input price, re-sends at the cached rate. */
   usd_saved?: number;
   seconds_per_1k_tokens: number;
-  /** The provider sent one token total for the run (Cursor): the graph's
-   *  share is taken at 4 characters per token instead of counted. */
+  /** The provider sent one token total for the run (Cursor): the graph's share is taken at 4 characters per. */
   estimated?: boolean;
   steps: SavingsStep[];
 };
@@ -488,8 +464,7 @@ export type ProjectSavings = {
   tool_calls: number;
 };
 
-/** One UTC day of ``SavingsHistory``. ``day`` is epoch seconds at 00:00 UTC.
- *  Without the graph the same turns cost ``tokens_spent + tokens_saved``. */
+/** One UTC day of ``SavingsHistory``. */
 export type SavingsDay = {
   day: number;
   tokens_saved: number;
@@ -519,8 +494,7 @@ export type SavingsHistory = {
   knowledge: KnowledgeStats;
 };
 
-/** One row of ``GET /user/repos`` (and the ``repos`` array on
- *  ``GET /user/projects/{id}``). */
+/** One row of ``GET /user/repos`` (and the ``repos`` array on ``GET /user/projects/{id}``). */
 export type Repo = {
   id: string;
   name: string;
@@ -539,12 +513,7 @@ export type ProjectDetail = Project & {
   savings?: ProjectSavings;
 };
 
-// ---------------------------------------------------------------------------
 // Graph — the slim payload for the react-flow viz.
-// ---------------------------------------------------------------------------
-// Trimmed from the full ``evariste.graph.Node`` on the server so
-// the wire payload stays small (an unfiltered scan can top 10 MB;
-// our ``/projects/{id}/graph`` endpoint caps nodes + edges).
 
 export type GraphNode = {
   id: string;
@@ -577,15 +546,11 @@ export type ProjectGraph = {
   verified_count?: number;
 };
 
-// ---------------------------------------------------------------------------
 // LLM Q&A — BYOK; the key is never stored server-side.
-// ---------------------------------------------------------------------------
 
-/** ``openrouter`` runs on the user's own OpenRouter key, or with no key on
- *  Évariste's, paid from the account's credits. */
+/** ``openrouter`` runs on the user's own OpenRouter key, or with no key on Évariste's, paid from the. */
 export type LLMProvider = 'openai' | 'anthropic' | 'gemini' | 'openrouter';
-/** Chat providers: the BYOK ones, plus Cursor for owner accounts on a
- *  server with ``CURSOR_API_KEY`` (no key in the browser). */
+/** Chat providers: the BYOK ones, plus Cursor for owner accounts on a server with ``CURSOR_API_KEY`` (no key. */
 export type ChatProvider = LLMProvider | 'cursor';
 
 export type AskMessage = {
@@ -603,17 +568,13 @@ export type AskRequest = {
   temperature?: number;
   /** The conversation's ``evariste/…`` branch from the first reply. */
   branch?: string;
-  /** An existing branch per repo, by repo name; wins over ``branch``.
-   *  Omit both for a new branch in every repo (agent, debug) or the
-   *  current branches (ask, plan). */
+  /** An existing branch per repo, by repo name; wins over ``branch``. */
   repo_branches?: Record<string, string>;
   mode?: ChatMode;
   attachments?: Attachment[];
-  /** Let the change map's local cost score pick the model: small and
-   *  medium turns run on the provider's cheap model, hard ones on ``model``. */
+  /** Let the change map's local cost score pick the model: small and medium turns run on the provider's cheap. */
   auto_model?: boolean;
-  /** This browser's id for the turn: the server saves the turn under it as
-   *  it runs and finishes it even if the request drops. */
+  /** This browser's id for the turn: the server saves the turn under it as it runs and finishes it even if the. */
   turn_id?: string;
   chat_id?: string;
 };
@@ -636,9 +597,7 @@ export type ChatTurnState = {
 /** agent edits; ask and plan only read; debug finds the cause, then fixes. */
 export type ChatMode = 'agent' | 'ask' | 'plan' | 'debug';
 
-/** A file joined to a turn, from exactly one source: the checkout
- *  (``path``, read on the server), an upload (``file_id``), or inline
- *  text (``content``). */
+/** A file joined to a turn, from exactly one source: the checkout (``path``, read on the server), an upload. */
 export type Attachment =
   | { name: string; path: string; file_id?: never; content?: never }
   | { name: string; file_id: string; path?: never; content?: never }
@@ -702,9 +661,7 @@ export type AskResponse = {
   checks?: string[];
 };
 
-// ---------------------------------------------------------------------------
 // People — ``/user/people``, ``/user/projects/{id}/access`` and ``/members``
-// ---------------------------------------------------------------------------
 
 export type AccessLevel = 'none' | 'read' | 'write' | 'owner';
 export type GrantRole = 'read' | 'write';
@@ -730,8 +687,7 @@ export type InviteSent = {
   note: string;
 };
 
-/** ``ProjectPerson``: someone who reaches the project, and whether they work
- *  on it now. ``member_id`` is null for account admins. */
+/** ``ProjectPerson``: someone who reaches the project, and whether they work on it now. */
 export type ProjectPerson = {
   email: string;
   user_id?: string | null;
@@ -806,9 +762,7 @@ export type WorkspaceRepoState = {
   history: RepoRevision[];
 };
 
-/** One app of a running preview. Frontends have a ``url``; backends
- *  are reached through the frontends, by the ``routes`` found in them.
- *  ``branch``/``sha``: the version it was started from. */
+/** One app of a running preview. */
 export type PreviewApp = {
   repo: string;
   kind: string;
@@ -833,8 +787,7 @@ export type PreviewApp = {
 
 export type GitCommit = { sha: string; subject: string; author: string; at: number; evariste: boolean };
 
-/** A branch here (``local``), on the remote, or both. ``ahead``: commits
- *  only here; ``behind``: commits only on the remote. */
+/** A branch here (``local``), on the remote, or both. */
 export type GitBranch = {
   name: string;
   current: boolean;
@@ -845,8 +798,7 @@ export type GitBranch = {
   commits: GitCommit[];
 };
 
-/** Where the graph or the preview stands in a repo. ``import``: the
- *  graph is still the first scan of the default branch. */
+/** Where the graph or the preview stands in a repo. */
 export type GitSide = { branch: string; sha: string; source: 'checkout' | 'import' };
 
 export type RepoGit = {
@@ -877,8 +829,7 @@ export type GitState = {
   graph_drawing?: boolean;
 };
 
-/** Évariste's check after a switch or pull. ``new_unmatched``: frontend
- *  calls that reached a route before the move and no longer do. */
+/** Évariste's check after a switch or pull. */
 export type GitCheck = {
   before: { nodes: number; routes: number; calls: number } | null;
   after: { nodes: number; routes: number; calls: number } | null;
@@ -918,9 +869,7 @@ export type TestTable = {
 
 export type TestDbMode = 'generated' | 'custom';
 
-/** ``GET /user/projects/{id}/test-db``: the database previews run
- *  against. ``custom`` holds the team's variables with passwords
- *  masked; ``env_names`` is what a preview receives. */
+/** ``GET /user/projects/{id}/test-db``: the database previews run against. */
 export type TestDbView = {
   mode: TestDbMode;
   engine: string | null;
@@ -1166,8 +1115,6 @@ export type EnvironmentView = {
 };
 
 // Server-side rescan (clone + scan) — one row per attempted repo.
-// ``status`` is a literal union so the UI's pill colour-coding
-// stays exhaustive.
 export type RescanRepoRow = {
   repo_id: string;
   repo_name: string;
@@ -1184,9 +1131,7 @@ export type RescanResponse = {
   per_repo: RescanRepoRow[];
 };
 
-// ---------------------------------------------------------------------------
 // Integrations — OAuth providers.
-// ---------------------------------------------------------------------------
 
 export type IntegrationProvider = 'github' | 'local';
 

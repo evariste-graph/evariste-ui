@@ -1,7 +1,4 @@
-/**
- * The Évariste mark: a script "E", the same one the website uses.
- * Takes the current text colour, so the parent decides its tone.
- */
+/** The Évariste mark: a script "E", the same one the website uses. */
 export function EvaristeLogo({ size = 22, className = '' }: { size?: number; className?: string }) {
   return (
     <svg

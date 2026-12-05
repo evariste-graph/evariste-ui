@@ -1,10 +1,4 @@
-/**
- * What Évariste knows about one symbol: its memory (annotations with
- * notes), who calls it, what it calls, HTTP links, tables it reads or
- * writes, and what breaks upstream if it changes.
- *
- * Used by the architecture map and by the symbol explorer.
- */
+/** What Évariste knows about one symbol: its memory (annotations with notes), who calls it, what it calls. */
 import { useEffect, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Database, FlaskConical, Globe, Radar } from 'lucide-react';
 

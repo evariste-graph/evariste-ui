@@ -1,11 +1,4 @@
-/**
- * Developers whose editor mirrors into this project, and how to join.
- *
- * ``evariste link`` in a checkout makes the local MCP server merge
- * each scan into the project and light the map while the agent reads.
- * The chip lists who is connected right now; with nobody connected
- * it offers the three commands to run.
- */
+/** Developers whose editor mirrors into this project, and how to join. */
 import { useState } from 'react';
 import { Check, Copy, Radio, Terminal } from 'lucide-react';
 

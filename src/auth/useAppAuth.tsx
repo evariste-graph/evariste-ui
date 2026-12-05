@@ -1,6 +1,4 @@
-/**
- * Local workspace identity hooks for Évariste UI.
- */
+/** Local workspace identity hooks for Évariste UI. */
 import type { ReactNode } from 'react';
 
 export const LOCAL_BEARER_TOKEN = 'evariste-local';

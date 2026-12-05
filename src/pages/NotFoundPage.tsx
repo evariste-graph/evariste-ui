@@ -1,13 +1,4 @@
-/**
- * ``*`` — the catch-all 404 page. Rendered by the last ``<Route>``
- * in :file:`App.tsx`.
- *
- * We use a plain ``<a href>`` for the "Go to dashboard" link
- * (not ``<Link>``/``<NavLink>``) because this page can be reached
- * by hard-typing a URL — using an anchor forces a full-page
- * reload, which guarantees the SPA re-mounts cleanly even if some
- * provider higher up fell over.
- */
+/** ``*`` — the catch-all 404 page. */
 export function NotFoundPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-brand-ink text-brand-text text-center px-6">

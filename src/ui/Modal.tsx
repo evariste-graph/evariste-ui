@@ -1,10 +1,4 @@
-/**
- * Modal primitive: a centred panel over a dimmed page.
- *
- * Escape or a click on the backdrop closes it. ``createPortal`` mounts
- * it on ``document.body`` so a parent's ``overflow`` or ``sticky``
- * cannot clip it.
- */
+/** Modal primitive: a centred panel over a dimmed page. */
 import { X } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
