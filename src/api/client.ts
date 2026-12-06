@@ -4,13 +4,13 @@ import { useMemo } from 'react';
 // Types live in ``./types.ts`` so this file's graph node stays focused on the HTTP call sites (which is what.
 export type {
   AgentFlag, ArchCluster, ArchDatabase, ArchEdge, ArchField, ArchLayer, ArchitectureView,
-  AskMessage, AskRequest, AskResponse, AuditChain, AuditReport, ChatFile, DatabaseCatalogEntry,
+  AskMessage, AskRequest, AskResponse, AuditChain, AuditReport, ChatFile,
   DatabaseCatalogsView, DatabaseDiscoverItem, DatabaseFromCatalog, DatabaseImportItem,
-  DatabasesDiscoverView, DatabasesView, DatabaseTestResult, DatabaseUpsert, DatabaseView,
-  DataEnvironmentMode, DataEnvironmentTarget, DataEnvironmentUpdate, DataEnvironmentView,
+  DatabasesDiscoverView, DatabasesView, DatabaseUpsert, DatabaseView,
+  DataEnvironmentUpdate, DataEnvironmentView,
   DataKind, DataPlanRule, DataSource, DbApprovalView, DbBinding, DbEngine, DbPolicy, Development,
   EnvironmentApp, EnvironmentVar, EnvironmentView, GitBranch, GitCheck, GitCommit, GitMoveResult,
-  GitPr, GitSide, GitState, GitView, GraphEdge, GraphNode, HostedModel, Integration,
+  GitSide, GitState, GitView, GraphEdge, GraphNode, HostedModel, Integration,
   IntegrationProvider, KnowledgeCodeNode, KnowledgeConcept, KnowledgeConceptKind,
   KnowledgeFactEdge, KnowledgeGraphStats, KnowledgeGraphView, KnowledgeStats, LLMProvider,
   NodeDetail, Project, ProjectDetail, ProjectGraph, ProviderRepo, ProviderReposResponse, Repo,

@@ -439,7 +439,7 @@ export function hydrateProjectChatsFromTurns(projectId: string, rows: ChatTurnSt
         if (row.status === 'running') {
           turn = { id: row.id, mode };
           busy = true;
-          live = serverTraceItems(row);
+          live = traceOf(row);
           error = null;
         } else {
           const reply = assistantFromServerTurn(projectId, row);
@@ -518,7 +518,7 @@ export function hydrateProjectChatsFromTurns(projectId: string, rows: ChatTurnSt
           nextBusy = true;
           sessionChanged = true;
         }
-        const srvLive = serverTraceItems(row);
+        const srvLive = traceOf(row);
         if (srvLive.length > nextLive.length) {
           nextLive = srvLive;
           sessionChanged = true;
