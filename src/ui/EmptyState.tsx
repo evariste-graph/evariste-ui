@@ -1,7 +1,4 @@
-/**
- * EmptyState — "nothing here yet" surface. Linear-flat: small icon,
- * tight title, inline action. No glow halo, no gradient wash.
- */
+/** EmptyState — "nothing here yet" surface. */
 import type { ReactNode } from 'react';
 
 export function EmptyState({

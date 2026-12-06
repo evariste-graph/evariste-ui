@@ -1,15 +1,4 @@
-/**
- * ``<GraphView projectId={…} />`` — react-flow graph viz,
- * Linear-density chrome.
- *
- * Changes vs. earlier revision:
- *   - Stats + repo legend moved into a single inline strip ABOVE
- *     the canvas. No sidebar cards.
- *   - Inspector slides in from the right as an overlay only when a
- *     node is clicked. By default the canvas gets the full width.
- *   - Canvas height is ``calc(100vh - 280px)`` so it uses whatever
- *     real-estate the viewport gives us.
- */
+/** ``<GraphView projectId={…} />`` — react-flow graph viz, Linear-density chrome. */
 import {
   Controls,
   type Edge as RFEdge,
@@ -41,11 +30,7 @@ import { GraphSide, repoColor, type Detail } from './GraphSide';
 // Repo colors live in GraphSide so the chips, the dots, and the
 // symbol panel share one palette.
 
-// ─── What the canvas is allowed to draw ─────────────────────────
-// A full project (the example scan is ~1,600 nodes) laid out as one
-// column is a wall. Small graphs can show every node. Larger ones
-// open on the repos, and a click replaces the picture with that
-// node's own children — never the rest of the project.
+// What the canvas is allowed to draw A full project (the example scan is ~1,600 nodes) laid out as one.
 const SHOW_ALL_UNDER = 40;
 const LAYER_CAP = 20;
 const COL_WIDTH = 280;
@@ -325,8 +310,6 @@ function nodeCard(
       width: COL_WIDTH - 36,
       boxShadow: 'none',
       // React Flow places the node with ``transform: translate(x, y)``.
-      // ``scale`` multiplies that too, so the origin sits on the card's
-      // own centre in pane coordinates to keep it from drifting.
       transformOrigin: `${position.x + (COL_WIDTH - 36) / 2}px ${position.y + 18}px`,
       transition: LIT_TRANSITION,
     },
@@ -377,20 +360,12 @@ function GraphViewInner({ projectId }: { projectId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<GraphNode | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  // ``overview`` is the entry picture (repos, or every node when
-  // the project is small). A click pushes ``repo`` or ``node`` and
-  // the canvas drops everything outside that layer.
+  // ``overview`` is the entry picture (repos, or every node when the project is small).
   const [lens, setLens] = useState<Lens>({ kind: 'overview' });
-  // Repos turned off from the chips above the graph. A ``Set`` is
-  // copied on each toggle because React only re-renders when the
-  // state value is a new object.
+  // Repos turned off from the chips above the graph.
   const [hiddenRepos, setHiddenRepos] = useState<Set<string>>(() => new Set());
   const [detail, setDetail] = useState<Detail | null>(null);
-  // Rescan state: ``busy`` guards the button while a clone +
-  // scan is in flight (2–5s per small repo on the current
-  // synchronous path). ``rows`` is the per-repo diagnostics the
-  // backend returns — rendered as a small table under the stats
-  // strip so the user can see which repo failed and why.
+  // Rescan state: ``busy`` guards the button while a clone + scan is in flight (2–5s per small repo on the.
   const [rescanBusy, setRescanBusy] = useState(false);
   const [rescanRows, setRescanRows] = useState<RescanRepoRow[] | null>(null);
   // Socket from the ask turn. ``active`` is the node ids in the
@@ -398,9 +373,7 @@ function GraphViewInner({ projectId }: { projectId: string }) {
   const { active, focus } = useProjectActivity(projectId);
   const rf = useReactFlow();
 
-  // ``useCallback`` keeps the identity stable across re-renders —
-  // matters because we pass this down to the empty-state button
-  // and we don't want a new function on every render pulse.
+  // ``useCallback`` keeps the identity stable across re-renders — matters because we pass this down to the.
   const loadGraph = useCallback(async () => {
     try {
       const g = await api.getProjectGraph(projectId);
@@ -431,9 +404,7 @@ function GraphViewInner({ projectId }: { projectId: string }) {
     }
   }, [focus, loadGraph]);
 
-  // The socket names the file the agent is in. Jump the lens there
-  // so the glow is the thing on screen, not a node buried in a
-  // layer we have not opened.
+  // The socket names the file the agent is in.
   useEffect(() => {
     if (!graph) return;
     const id = [...active][0];
@@ -461,9 +432,6 @@ function GraphViewInner({ projectId }: { projectId: string }) {
       const resp = await api.rescanProject(projectId);
       setRescanRows(resp.per_repo);
       // Re-fetch the graph so the viz picks up the new snapshot.
-      // We don't just stuff ``resp`` into ``setGraph`` because the
-      // rescan response is per-repo diagnostics, not the sliced
-      // ``ProjectGraph`` shape the viz consumes.
       await loadGraph();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -526,10 +494,7 @@ function GraphViewInner({ projectId }: { projectId: string }) {
     };
   }, [graph, slice, active, hoveredId]);
 
-  // The board is drawn from front → back pairs only. A graph with
-  // endpoints but no pair (backend-only repo, or a frontend that
-  // calls nothing we can match) gets the module grid instead of an
-  // empty canvas.
+  // The board is drawn from front → back pairs only.
   const showBoard = !!graph && graph.edges.some((e) => e.kind === 'calls_http');
 
   // The network board owns the camera. This effect is only for the
@@ -541,9 +506,7 @@ function GraphViewInner({ projectId }: { projectId: string }) {
     let inner = 0;
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(() => {
-        // A tall bridge stays at zoom 1 so each call is a readable
-        // row you scroll, instead of shrinking into a strip of bars.
-        // A click that leaves a handful of nodes still frames them.
+        // A tall bridge stays at zoom 1 so each call is a readable row you scroll, instead of shrinking into a strip.
         if (bridge) {
           void rf.setViewport({ x: 36, y: 20, zoom: 1 }, { duration: 380 });
           return;
@@ -563,9 +526,7 @@ function GraphViewInner({ projectId }: { projectId: string }) {
   }, [rf, visibleKey, slice, showBoard]);
 
   if (!graph) return <p className="text-[12px] text-brand-mute">Loading graph…</p>;
-  // "No snapshot" state: previously told the user to run
-  // ``evariste view .`` locally. The server-side rescan endpoint
-  // now does that work for us — one button, no CLI, no scan upload.
+  // "No snapshot" state: previously told the user to run ``evariste view .`` locally.
   if (graph.version === null) {
     const hasRepos = graph.repos.length > 0;
     return (
@@ -954,16 +915,7 @@ function crumbTrail(
   return trail;
 }
 
-/**
- * ``<RescanRows />`` — compact table showing per-repo scan status.
- *
- * Rendered after a rescan completes so the user can see exactly
- * which repo contributed how many nodes, which were skipped
- * (``provider=null``, no OAuth token), and which failed outright.
- * Three statuses map to three pill colours; messages are rendered
- * monospace because they're backend diagnostics (``git clone
- * failed: fatal: Repository not found.`` style).
- */
+/** ``<RescanRows />`` — compact table showing per-repo scan status. */
 function RescanRows({ rows }: { rows: RescanRepoRow[] }) {
   const pillFor = (s: RescanRepoRow['status']) => {
     switch (s) {

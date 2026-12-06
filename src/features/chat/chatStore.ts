@@ -1,27 +1,11 @@
-/**
- * Per-project chat state that outlives the chat pane.
- *
- * The pane only mounts on a project page, so React state there vanished
- * on every navigation: the transcript, the branch, the queue, and the
- * reply of a turn still running. This store keeps them per project in
- * memory and in ``localStorage``; a turn that finishes while the pane is
- * gone still writes its answer here.
- *
- * TypeScript / React notes:
- *   * ``useSyncExternalStore(subscribe, getSnapshot)`` is React's hook
- *     for state that lives outside React: React calls ``subscribe`` to
- *     be told about changes and ``getSnapshot`` to read the value.
- *     The snapshot must be the *same object* until something changes,
- *     which is why ``update`` replaces the project's object instead of
- *     mutating it.
- *   * ``Partial<T>`` is ``T`` with every field optional, the shape of a patch.
- */
+/** Per-project chat state that outlives the chat pane. */
 import { useCallback, useSyncExternalStore } from 'react';
 
 import type { ChatMode, ChatTurnState } from '../../api/types';
 import type { BranchChoice } from './BranchPicker';
 import type { Joined } from './Attachments';
 import type { TraceItem } from './Trace';
+import { answerOf, partialAnswerOf, traceOf } from './turnHelpers';
 
 export type StoredMessage = {
   role: 'user' | 'assistant';
@@ -57,8 +41,7 @@ export type ChatState = {
   queue: QueuedTurn[];
   /** A turn is in flight in this tab. Not saved; ``turn`` is. */
   busy: boolean;
-  /** The turn sent and not answered yet. Saved: after a reload the chat
-   *  reads it back from the server and carries on. */
+  /** The turn sent and not answered yet. */
   turn: { id: string; mode: ChatMode } | null;
   /** The streamed trace of the turn in flight. Not saved. */
   live: TraceItem[];
@@ -291,8 +274,7 @@ export function flushSavedChats(): void {
   pendingSaves.clear();
 }
 
-/** Schedule localStorage persistence off the active interaction frame so typing
- *  and streaming never freeze the browser main thread. */
+/** Schedule localStorage persistence off the active interaction frame so typing and streaming never freeze. */
 function save(projectId: string, project: ProjectChats): void {
   const existing = pendingSaves.get(projectId);
   if (existing) window.clearTimeout(existing.timer);
@@ -383,56 +365,14 @@ export function selectChat(projectId: string, chatId: string): void {
   listeners.get(projectId)?.forEach((fn) => fn());
 }
 
-function serverTraceItems(turn: ChatTurnState): TraceItem[] {
-  return (turn.trace ?? []).map((i): TraceItem => (
-    i.kind === 'step'
-      ? { kind: 'step', tool: i.tool ?? '', target: i.target ?? '', evariste: i.evariste }
-      : { kind: i.kind, text: i.text ?? '' }
-  ));
-}
-
 function assistantFromServerTurn(projectId: string, row: ChatTurnState): StoredMessage | null {
   const mode: ChatMode = row.response?.mode ?? 'agent';
-  const trace = serverTraceItems(row);
+  const trace = traceOf(row);
   if (row.status === 'done' && row.response) {
-    const resp = row.response;
-    const kept = trace.filter((item) => item.kind !== 'status');
-    return {
-      role: 'assistant',
-      content: resp.reply,
-      project_id: projectId,
-      trace: kept.filter((item, i, all) => !(i === all.length - 1 && item.kind === 'text')),
-      changes: resp.changes,
-      tokens_saved: resp.tokens_saved,
-      seconds_saved: resp.seconds_saved,
-      revisions: resp.revisions,
-      preview_url: resp.preview_url,
-      mode: resp.mode ?? mode,
-      stashed: resp.stashed,
-      routing: resp.routing,
-      checks: resp.checks,
-      turn_id: row.id,
-      finish_reason: resp.finish_reason,
-      interrupted: resp.finish_reason === 'max_tool_rounds',
-    };
+    return answerOf(row.response, trace, projectId, mode, row.id);
   }
   if (row.status === 'cancelled' || row.status === 'interrupted' || row.status === 'error') {
-    const kept = trace.filter((item) => item.kind !== 'status');
-    const last = kept[kept.length - 1];
-    const content = last?.kind === 'text' ? last.text : '';
-    const keptTrace = last?.kind === 'text' ? kept.slice(0, -1) : kept;
-    if (content || keptTrace.length > 0 || row.status === 'cancelled') {
-      return {
-        role: 'assistant',
-        content,
-        project_id: projectId,
-        trace: keptTrace.length > 0 ? keptTrace : undefined,
-        mode,
-        turn_id: row.id,
-        interrupted: true,
-        finish_reason: row.status === 'cancelled' ? 'cancelled' : undefined,
-      };
-    }
+    return partialAnswerOf(trace, projectId, mode, row.id, row.status === 'cancelled' ? 'cancelled' : undefined);
   }
   return null;
 }
@@ -447,14 +387,7 @@ function isBlankSession(s: ChatSession): boolean {
   );
 }
 
-/**
- * Merge server-persisted chat turns (from ``GET /user/projects/{id}/chat/turns``)
- * into the local project chat store.
- *
- * This makes full conversation history available when signing in from another
- * laptop or clearing browser storage, while keeping localStorage as a fast
- * optimistic cache.
- */
+/** Merge server-persisted chat turns (from ``GET /user/projects/{id}/chat/turns``) into the local project. */
 export function hydrateProjectChatsFromTurns(projectId: string, rows: ChatTurnState[]): void {
   if (rows.length === 0) return;
 

@@ -1,13 +1,4 @@
-/**
- * Git tab: manage attached repos, switch branches for Chat / Graph / Live,
- * inspect each branch's latest commits, and commit / push / pull / discard.
- *
- * Designed for calm visual hierarchy:
- *  - Each repo starts as one clean, spacious row (identity, status, active branch, sync).
- *  - Expanding a repo reveals uncommitted changes, a crisp responsive branch list,
- *    and quiet Graph/Live pin overrides + detach controls.
- *  - Bulk controls stay single-row until a branch is picked or a repo has edits.
- */
+/** Git tab: manage attached repos, switch branches for Chat / Graph / Live, inspect each branch's latest. */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -637,10 +628,7 @@ function WorkingTree({ repo, disabled, onCommit, onDiscard }: {
   );
 }
 
-/**
- * Memoized single-repo row. Keeps the collapsed view calm and spacious:
- * identity + status on the left, branch switcher + sync + expand on the right.
- */
+/** Memoized single-repo row. */
 const RepoCard = memo(function RepoCard({
   repo,
   color,
@@ -883,8 +871,7 @@ export function ViewList({ repo, disabled, onChat, onShow, order = ['chat', 'gra
   );
 }
 
-/** One view's branch: a dot that is green when it shows the commit it
- *  should, and a select. Graph and Live start with "follows chat". */
+/** One view's branch: a dot that is green when it shows the commit it should, and a select. */
 export function ViewPicker({ repo, view, disabled, onPick, onCreate, label = true, row = false, compact = false }: {
   repo: RepoGit;
   view: GitView;
@@ -934,8 +921,7 @@ export function ViewPicker({ repo, view, disabled, onPick, onCreate, label = tru
   );
 }
 
-/** A branch picker styled like the app: name, "default", last commit age.
- *  The list is placed against the window so a scrolling panel cannot clip it. */
+/** A branch picker styled like the app: name, "default", last commit age. */
 function BranchMenu({ repo, value, followValue, followLabel, disabled, grow, onPick, onCreate }: {
   repo: RepoGit;
   value: string;
@@ -986,9 +972,7 @@ function branchNameError(name: string): string | null {
   return null;
 }
 
-/**
- * Searchable dropdown menu of branches: chosen first, then default, then most recent.
- */
+/** Searchable dropdown menu of branches: chosen first, then default, then most recent. */
 function BranchSearch({ items, value, disabled, className, children, onPick, onCreate, createFrom }: {
   items: BranchItem[];
   value: string;
@@ -1200,12 +1184,7 @@ const VIEW_PILL: Record<GitView, { label: string; cls: string }> = {
   live:  { label: 'live',  cls: 'text-pink-300 bg-pink-400/12 border-pink-400/30' },
 };
 
-/**
- * Clean, retina-crisp branch list used inside both the Git tab and the
- * Architecture Map's side panel. Shows each branch's status, active views,
- * latest commit, relative time, and expandable recent history — with smooth
- * 1-click switching and zero cramped SVG text.
- */
+/** Clean, retina-crisp branch list used inside both the Git tab and the Architecture Map's side panel. */
 export const BranchLanes = memo(function BranchLanes({
   repo,
   disabled,

@@ -1,14 +1,4 @@
-/**
- * Display helpers for the savings the graph logged on a project.
- *
- * ``formatTokens(1200)`` is ``"1.2k"``. The template string
- * `` `${...}` `` interpolates the number into the text.
- * ``toFixed`` returns a string with that many digits after the
- * dot, so 1200 becomes ``"1.2"`` and then we append ``k``.
- *
- * ``formatSavedTime`` turns seconds into ``45s``, ``7m``, or
- * ``2.0h``. ``Math.round`` is the nearest integer.
- */
+/** Display helpers for the savings the graph logged on a project. */
 
 export function formatTokens(n: number): string {
   if (n >= 1_000_000) {

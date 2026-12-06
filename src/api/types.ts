@@ -1,167 +1,6 @@
-/**
- * Response shapes for every backend endpoint consumed by the SPA.
- *
- * These are hand-typed against the Pydantic models in
- * ``evariste.server.routers._schemas`` (backend repo).
- * ``@hey-api/openapi-ts`` can regenerate the file from the
- * backend's ``openapi.json`` via ``npm run generate:api`` — the
- * hand-written shapes stay authoritative until we flip over to
- * the generated client.
- *
- * Keeping types separate from the fetch call sites in
- * ``./client.ts`` matters for Évariste's static TypeScript visitor:
- * the HTTP linker only cares about call-site literals, so pulling
- * the type declarations out of ``client.ts`` makes that file's
- * graph node a tight set of ``fetch("/user/...", …)`` sites
- * instead of a mixed types-and-calls grab-bag.
- */
+/** Response shapes for every backend endpoint consumed by the SPA. */
 
-/** Return of ``GET /user/me``. */
-export type Me = {
-  tenant_id: string;
-  plan: string;
-  sub_status: string;
-  email: string | null;
-  display_name: string | null;
-  created_at: number;
-};
-
-/** One row of ``GET /user/keys``. */
-export type ApiKey = {
-  fingerprint: string;
-  label: string | null;
-  created_at: number;
-  last_used_at: number | null;
-  revoked_at: number | null;
-};
-
-/** Return of ``POST /user/keys``. */
-export type MintedKey = { api_key: string };
-
-/** ``GET /user/install-hint`` (``InstallHintResponse``). */
-export type InstallHint = {
-  curl_install: string;
-  websocket_url: string;
-  mcp_url: string;
-  cursor_config: Record<string, unknown>;
-  note: string;
-};
-
-/** ``GET /user/account/profile`` (``ProfileRead``). */
-export type Profile = {
-  email: string;
-  first_name: string | null;
-  last_name: string | null;
-  handle: string | null;
-  member_since: number;
-  plan: string;
-  sub_status: string;
-};
-
-/** ``PATCH /user/account/profile`` (``ProfilePatch``): a blank string clears a field. */
-export type ProfilePatch = Partial<Pick<Profile, 'first_name' | 'last_name' | 'handle'>>;
-
-/** Who paid the model vendor for a turn. */
-export type UsageSource = 'hosted' | 'byok' | 'cursor';
-
-/** One model under one payer (``ModelUsage``). ``cost_usd`` is the vendor's
- *  list price; ``billed_usd`` is what Évariste charged. */
-export type ModelUsage = {
-  model: string;
-  provider: string;
-  source: UsageSource;
-  turns: number;
-  input_tokens: number;
-  output_tokens: number;
-  cost_usd: number;
-  billed_usd: number;
-};
-
-export type UsageDay = {
-  day: number;
-  input_tokens: number;
-  output_tokens: number;
-  turns: number;
-  files_changed: number;
-};
-
-export type EditRow = {
-  at: number;
-  project_id: string;
-  project_name: string | null;
-  question: string | null;
-  model: string | null;
-  files_changed: number;
-  tool_calls: number;
-  tokens_saved: number;
-};
-
-export type CommitRow = {
-  at: number;
-  project_id: string;
-  project_name: string | null;
-  repo: string;
-  sha: string;
-  message: string;
-};
-
-/** ``GET /user/account/usage`` (``UsageReport``). */
-export type UsageReport = {
-  since: number;
-  until: number;
-  turns: number;
-  input_tokens: number;
-  output_tokens: number;
-  cost_usd: number;
-  billed_usd: number;
-  files_changed: number;
-  commit_count: number;
-  models: ModelUsage[];
-  days: UsageDay[];
-  edits: EditRow[];
-  commits: CommitRow[];
-};
-
-export type SpendMonth = {
-  month: number;
-  billed_usd: number;
-  cost_usd: number;
-  hosted_turns: number;
-  turns: number;
-};
-
-/** ``GET /user/account/spending`` (``SpendingReport``). */
-export type SpendingReport = {
-  owner: boolean;
-  markup: number;
-  months: SpendMonth[];
-  this_month: ModelUsage[];
-};
-
-/** Return of ``GET /user/billing/status``. */
-export type BillingStatus = {
-  plan: string;
-  sub_status: string;
-  next_action: string;
-  hosted_models: boolean;
-  owner: boolean;
-  token_markup: number;
-  seats: number;
-  included_usd: number;
-  previews: number;
-  people: number;
-  projects: number;
-  repos: number;
-  included_left_usd: number;
-  usage_month: {
-    turns?: number;
-    input_tokens?: number;
-    output_tokens?: number;
-    billed_usd?: number;
-  };
-};
-
-/** One row of ``GET /user/billing/hosted-models`` (``HostedModel``). */
+/** One row of ``GET /user/hosted-models`` (``HostedModel``). */
 export type HostedModel = {
   id: string;
   label: string;
@@ -187,30 +26,9 @@ export type Development = {
   files: string[];
 };
 
-/** One row inside an :type:`AuditPage`. */
-export type AuditEntry = {
-  id: number;
-  event: string;
-  user_id: string | null;
-  ip_hash: string | null;
-  metadata: Record<string, unknown> | null;
-  created_at: number;
-};
-
-/** Return of ``GET /user/logs``. */
-export type AuditPage = {
-  entries: AuditEntry[];
-  next_cursor: number | null;
-};
-
-// ---------------------------------------------------------------------------
 // Projects — user-visible grouping of repos.
-// ---------------------------------------------------------------------------
-// Mirrors ``ProjectRead`` / ``ProjectDetail`` / ``RepoRead`` from
-// ``evariste.server.routers.projects`` + ``..models``.
 
-/** One row of ``GET /user/projects`` (``ProjectListItem``). ``savings``
- *  is absent on create / patch replies, hence optional. */
+/** One row of ``GET /user/projects`` (``ProjectListItem``). */
 export type Project = {
   id: string;
   name: string;
@@ -321,8 +139,7 @@ export type ArchEdge = {
   weight: number;
 };
 
-/** ``GET /user/projects/{id}/architecture``. ``index`` maps a symbol id
- *  to the cluster that holds it, so live activity can light boxes. */
+/** ``GET /user/projects/{id}/architecture``. */
 export type ArchitectureView = {
   version: string | null;
   layers: ArchLayer[];
@@ -331,6 +148,62 @@ export type ArchitectureView = {
   symbols: Partial<Record<ArchLayer, number>>;
   index: Record<string, string>;
   databases: ArchDatabase[];
+};
+
+export type KnowledgeConceptKind = 'domain' | 'feature' | 'invariant' | 'intent' | 'doc';
+
+export type KnowledgeConcept = {
+  id: string;
+  name: string;
+  kind: KnowledgeConceptKind | string;
+  summary: string;
+  keywords: string[];
+  source: string;
+  weight: number;
+  node_count: number;
+  repo: string | null;
+  metadata: Record<string, unknown>;
+};
+
+export type KnowledgeFactEdge = {
+  source: string;
+  target: string;
+  relation: 'implements' | 'touches' | 'constrained_by' | 'verified_by' | 'learned_from' | 'documents' | 'relates_to' | string;
+  weight: number;
+  evidence: string;
+};
+
+export type KnowledgeCodeNode = {
+  id: string;
+  label: string;
+  kind: string;
+  repo: string | null;
+  route: string | null;
+  file: string | null;
+  line: number | null;
+  end_line: number | null;
+  signature: string | null;
+  ast_kind: string | null;
+  ast_path: string | null;
+  start_byte: number | null;
+  end_byte: number | null;
+};
+
+export type KnowledgeGraphStats = {
+  concept_count: number;
+  edge_count: number;
+  code_node_count: number;
+  ast_addressed_count: number;
+  by_kind: Record<string, number>;
+};
+
+/** ``GET /user/projects/{id}/knowledge`` — Conceptual Knowledge Graph -> AST-addressed Code Nodes. */
+export type KnowledgeGraphView = {
+  version: string | null;
+  concepts: KnowledgeConcept[];
+  edges: KnowledgeFactEdge[];
+  code_nodes: KnowledgeCodeNode[];
+  stats: KnowledgeGraphStats;
 };
 
 export type NodeLink = {
@@ -419,8 +292,7 @@ export type SavingsDetail = {
   /** Spared tokens at the model's input price, re-sends at the cached rate. */
   usd_saved?: number;
   seconds_per_1k_tokens: number;
-  /** The provider sent one token total for the run (Cursor): the graph's
-   *  share is taken at 4 characters per token instead of counted. */
+  /** The provider sent one token total for the run (Cursor): the graph's share is taken at 4 characters per. */
   estimated?: boolean;
   steps: SavingsStep[];
 };
@@ -432,8 +304,7 @@ export type ProjectSavings = {
   tool_calls: number;
 };
 
-/** One UTC day of ``SavingsHistory``. ``day`` is epoch seconds at 00:00 UTC.
- *  Without the graph the same turns cost ``tokens_spent + tokens_saved``. */
+/** One UTC day of ``SavingsHistory``. */
 export type SavingsDay = {
   day: number;
   tokens_saved: number;
@@ -463,8 +334,7 @@ export type SavingsHistory = {
   knowledge: KnowledgeStats;
 };
 
-/** One row of ``GET /user/repos`` (and the ``repos`` array on
- *  ``GET /user/projects/{id}``). */
+/** One row of ``GET /user/repos`` (and the ``repos`` array on ``GET /user/projects/{id}``). */
 export type Repo = {
   id: string;
   name: string;
@@ -483,12 +353,7 @@ export type ProjectDetail = Project & {
   savings?: ProjectSavings;
 };
 
-// ---------------------------------------------------------------------------
 // Graph — the slim payload for the react-flow viz.
-// ---------------------------------------------------------------------------
-// Trimmed from the full ``evariste.graph.Node`` on the server so
-// the wire payload stays small (an unfiltered scan can top 10 MB;
-// our ``/projects/{id}/graph`` endpoint caps nodes + edges).
 
 export type GraphNode = {
   id: string;
@@ -521,15 +386,11 @@ export type ProjectGraph = {
   verified_count?: number;
 };
 
-// ---------------------------------------------------------------------------
 // LLM Q&A — BYOK; the key is never stored server-side.
-// ---------------------------------------------------------------------------
 
-/** ``openrouter`` runs on the user's own OpenRouter key, or with no key on
- *  Évariste's, paid from the account's credits. */
+/** ``openrouter`` runs on the user's own OpenRouter key, or with no key on Évariste's, paid from the. */
 export type LLMProvider = 'openai' | 'anthropic' | 'gemini' | 'openrouter';
-/** Chat providers: the BYOK ones, plus Cursor for owner accounts on a
- *  server with ``CURSOR_API_KEY`` (no key in the browser). */
+/** Chat providers: the BYOK ones, plus Cursor for owner accounts on a server with ``CURSOR_API_KEY`` (no key. */
 export type ChatProvider = LLMProvider | 'cursor';
 
 export type AskMessage = {
@@ -547,17 +408,13 @@ export type AskRequest = {
   temperature?: number;
   /** The conversation's ``evariste/…`` branch from the first reply. */
   branch?: string;
-  /** An existing branch per repo, by repo name; wins over ``branch``.
-   *  Omit both for a new branch in every repo (agent, debug) or the
-   *  current branches (ask, plan). */
+  /** An existing branch per repo, by repo name; wins over ``branch``. */
   repo_branches?: Record<string, string>;
   mode?: ChatMode;
   attachments?: Attachment[];
-  /** Let the change map's local cost score pick the model: small and
-   *  medium turns run on the provider's cheap model, hard ones on ``model``. */
+  /** Let the change map's local cost score pick the model: small and medium turns run on the provider's cheap. */
   auto_model?: boolean;
-  /** This browser's id for the turn: the server saves the turn under it as
-   *  it runs and finishes it even if the request drops. */
+  /** This browser's id for the turn: the server saves the turn under it as it runs and finishes it even if the. */
   turn_id?: string;
   chat_id?: string;
 };
@@ -580,9 +437,7 @@ export type ChatTurnState = {
 /** agent edits; ask and plan only read; debug finds the cause, then fixes. */
 export type ChatMode = 'agent' | 'ask' | 'plan' | 'debug';
 
-/** A file joined to a turn, from exactly one source: the checkout
- *  (``path``, read on the server), an upload (``file_id``), or inline
- *  text (``content``). */
+/** A file joined to a turn, from exactly one source: the checkout (``path``, read on the server), an upload. */
 export type Attachment =
   | { name: string; path: string; file_id?: never; content?: never }
   | { name: string; file_id: string; path?: never; content?: never }
@@ -646,94 +501,6 @@ export type AskResponse = {
   checks?: string[];
 };
 
-// ---------------------------------------------------------------------------
-// People — ``/user/people``, ``/user/projects/{id}/access`` and ``/members``
-// ---------------------------------------------------------------------------
-
-export type AccessLevel = 'none' | 'read' | 'write' | 'owner';
-export type GrantRole = 'read' | 'write';
-
-/** ``MemberRights``: what someone may do on a project. ``branches`` are globs. */
-export type MemberRights = {
-  role: GrantRole;
-  can_push_main: boolean;
-  branches: string[];
-};
-
-/** ``ProjectInvite``: ``POST /user/projects/{id}/members``. */
-export type ProjectInvite = MemberRights & { email: string };
-
-/** ``AccountInvite``: ``POST /user/people``, one invite reaching several projects. */
-export type AccountInvite = ProjectInvite & { project_ids: string[] };
-
-/** ``InviteSent``. ``emailed`` false comes with ``note`` saying why. */
-export type InviteSent = {
-  email: string;
-  projects: string[];
-  emailed: boolean;
-  note: string;
-};
-
-/** ``ProjectPerson``: someone who reaches the project, and whether they work
- *  on it now. ``member_id`` is null for account admins. */
-export type ProjectPerson = {
-  email: string;
-  user_id?: string | null;
-  member_id?: string | null;
-  name?: string | null;
-  joined: boolean;
-  level: AccessLevel;
-  can_push_main: boolean;
-  branches: string[];
-  working: boolean;
-  last_turn_at?: number | null;
-  linked: { repo?: string | null; branch?: string | null; since?: number | null }[];
-};
-
-/** ``MyAccess``: the caller's rights; ``manage`` = account admin. */
-export type MyAccess = {
-  level: AccessLevel;
-  can_push_main: boolean;
-  branches: string[];
-  manage: boolean;
-};
-
-/** ``ProjectAccessView``. */
-export type ProjectAccess = {
-  me: MyAccess;
-  people: ProjectPerson[];
-};
-
-/** ``ProjectMemberAdded``: the invite result and the project's people after it. */
-export type ProjectMemberAdded = {
-  invite: InviteSent;
-  access: ProjectAccess;
-};
-
-/** ``PersonGrant``: one project a person reaches. */
-export type PersonGrant = MemberRights & {
-  member_id: string;
-  project_id: string;
-  project_name: string;
-};
-
-/** ``AccountPerson``. */
-export type AccountPerson = {
-  email: string;
-  user_id?: string | null;
-  name?: string | null;
-  joined: boolean;
-  admin: boolean;
-  projects: PersonGrant[];
-};
-
-/** ``GET /user/people`` (``PeopleView``). ``manage``: the caller is an admin. */
-export type PeopleView = {
-  manage: boolean;
-  people: AccountPerson[];
-  projects: { id: string; name: string }[];
-};
-
 /** ``AskResponse.routing`` (``TurnRouting``). */
 export type TurnRouting = {
   model: string;
@@ -750,9 +517,7 @@ export type WorkspaceRepoState = {
   history: RepoRevision[];
 };
 
-/** One app of a running preview. Frontends have a ``url``; backends
- *  are reached through the frontends, by the ``routes`` found in them.
- *  ``branch``/``sha``: the version it was started from. */
+/** One app of a running preview. */
 export type PreviewApp = {
   repo: string;
   kind: string;
@@ -777,8 +542,7 @@ export type PreviewApp = {
 
 export type GitCommit = { sha: string; subject: string; author: string; at: number; evariste: boolean };
 
-/** A branch here (``local``), on the remote, or both. ``ahead``: commits
- *  only here; ``behind``: commits only on the remote. */
+/** A branch here (``local``), on the remote, or both. */
 export type GitBranch = {
   name: string;
   current: boolean;
@@ -789,8 +553,7 @@ export type GitBranch = {
   commits: GitCommit[];
 };
 
-/** Where the graph or the preview stands in a repo. ``import``: the
- *  graph is still the first scan of the default branch. */
+/** Where the graph or the preview stands in a repo. */
 export type GitSide = { branch: string; sha: string; source: 'checkout' | 'import' };
 
 export type RepoGit = {
@@ -821,8 +584,7 @@ export type GitState = {
   graph_drawing?: boolean;
 };
 
-/** Évariste's check after a switch or pull. ``new_unmatched``: frontend
- *  calls that reached a route before the move and no longer do. */
+/** Évariste's check after a switch or pull. */
 export type GitCheck = {
   before: { nodes: number; routes: number; calls: number } | null;
   after: { nodes: number; routes: number; calls: number } | null;
@@ -862,9 +624,7 @@ export type TestTable = {
 
 export type TestDbMode = 'generated' | 'custom';
 
-/** ``GET /user/projects/{id}/test-db``: the database previews run
- *  against. ``custom`` holds the team's variables with passwords
- *  masked; ``env_names`` is what a preview receives. */
+/** ``GET /user/projects/{id}/test-db``: the database previews run against. */
 export type TestDbView = {
   mode: TestDbMode;
   engine: string | null;
@@ -1110,8 +870,6 @@ export type EnvironmentView = {
 };
 
 // Server-side rescan (clone + scan) — one row per attempted repo.
-// ``status`` is a literal union so the UI's pill colour-coding
-// stays exhaustive.
 export type RescanRepoRow = {
   repo_id: string;
   repo_name: string;
@@ -1128,9 +886,7 @@ export type RescanResponse = {
   per_repo: RescanRepoRow[];
 };
 
-// ---------------------------------------------------------------------------
 // Integrations — OAuth providers.
-// ---------------------------------------------------------------------------
 
 export type IntegrationProvider = 'github' | 'local';
 

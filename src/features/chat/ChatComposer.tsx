@@ -1,10 +1,4 @@
-/**
- * Composer input, model picker, and generation controls for ``<ChatPane />``.
- *
- * ``ComposerBox`` owns the live ``text`` draft state so every keystroke
- * re-renders only this small textarea & send button instead of the entire
- * transcript and every ReactMarkdown bubble.
- */
+/** Composer input, model picker, and generation controls for ``<ChatPane />``. */
 import { forwardRef, memo, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -40,12 +34,7 @@ export type ComposerHandle = {
   setText: (text: string) => void;
 };
 
-/**
- * Isolated composer input + action buttons.
- * Keeping ``text`` state here ensures every keystroke re-renders ONLY this
- * tiny textarea & send button instead of the entire ChatPane and every
- * ReactMarkdown MessageBubble.
- */
+/** Isolated composer input + action buttons. */
 export const ComposerBox = forwardRef<ComposerHandle, {
   projectId: string;
   chatId: string;
@@ -112,10 +101,7 @@ export const ComposerBox = forwardRef<ComposerHandle, {
           onPasteFiles(files);
         }}
         onKeyDown={(e) => {
-          // Enter sends, Shift+Enter is a newline. A paste never
-          // fires keydown, so multi-line snippets stay intact.
-          // ``isComposing``: Enter that confirms an IME word
-          // (Japanese, Chinese…) must not send.
+          // Enter sends, Shift+Enter is a newline.
           if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
           e.preventDefault();
           if (uploading === 0) onSubmit(text, e.metaKey || e.ctrlKey);
@@ -192,11 +178,7 @@ export const ComposerBox = forwardRef<ComposerHandle, {
   );
 });
 
-/** Model picker, the same pill as the mode picker: models grouped by
- *  provider, a provider that cannot run dimmed. Évariste's models come
- *  first: on the user's OpenRouter key when there is one, else on credits
- *  (``hosted`` says whether any is left). With nothing usable the pill is
- *  disabled and "Connect a key" / "Buy credits" links sit beside it. */
+/** Model picker, the same pill as the mode picker: models grouped by provider, a provider that cannot run. */
 export const ModelPicker = memo(function ModelPicker({
   model,
   connected,
@@ -265,8 +247,7 @@ const REASONING: Record<GenSettings['reasoning'], { label: string; hint: string 
   high:   { label: 'High',         hint: 'Longest think, slowest and costliest' },
 };
 
-/** Reasoning level inline; temperature behind a small panel, only for
- *  models that take one. */
+/** Reasoning level inline; temperature behind a small panel, only for models that take one. */
 export function GenControls({
   model,
   gen,

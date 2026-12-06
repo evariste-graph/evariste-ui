@@ -1,11 +1,4 @@
-/**
- * The project as flows: one bar per repo and layer (``frontend-mvp ·
- * Interface``), one band per pair of bars that talk, as thick as the
- * links between them. It stays a handful of bars whatever the size of
- * the repos, so it answers "how does the front reach the back" at a
- * glance. Hovering a bar keeps only its bands; hovering a band keeps
- * it and its two bars.
- */
+/** The project as flows: one bar per repo and layer (``frontend-mvp · Interface``), one band per pair of bars. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { ArchLayer, ArchitectureView } from '../../api/client';
@@ -38,11 +31,7 @@ const HOLD_MS = 1800;
 
 const shortRepo = (repo: string) => repo.split('/').pop() ?? repo;
 
-/**
- * ``ids`` as it changes, except each id stays in for ``ms`` after it
- * last appeared. ``until`` maps an id to the time it may leave; a
- * timer sweeps the expired ones and stops once nothing is held.
- */
+/** ``ids`` as it changes, except each id stays in for ``ms`` after it last appeared. */
 function useHeld(ids: Set<string>, ms = HOLD_MS): Set<string> {
   const [held, setHeld] = useState<Set<string>>(ids);
   const until = useRef(new Map<string, number>());
@@ -65,8 +54,7 @@ function useHeld(ids: Set<string>, ms = HOLD_MS): Set<string> {
   return held;
 }
 
-/** What the agent is touching: boxes lit now, the ones upstream of
- *  them, and the colour of what is happening (edit, check, ...). */
+/** What the agent is touching: boxes lit now, the ones upstream of them, and the colour of what is happening. */
 export type MapWork = { lit: Set<string>; implied: Set<string>; color: string | null };
 
 export function ArchFlow({ view, layers, repos, height, work }: {
@@ -177,9 +165,7 @@ export function ArchFlow({ view, layers, repos, height, work }: {
   const near = (id: string) => litBars.has(id) || upBars.has(id);
   const hotBand = (b: Band) => (litBars.has(b.from) || litBars.has(b.to)) && near(b.from) && near(b.to);
 
-  // Hover wins over the agent's lighting while the pointer is on the
-  // chart. Leaving waits a beat, so crossing the gap between two bars
-  // never flashes the whole chart back to normal in between.
+  // Hover wins over the agent's lighting while the pointer is on the chart.
   const leave = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(leave.current), []);
   const enter = (h: Hover) => {

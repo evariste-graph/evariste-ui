@@ -1,10 +1,4 @@
-/**
- * Ask or open the chat from anywhere on a project page (Findings
- * "Investigate", ongoing background chat pills, etc.).
- *
- * A ``CustomEvent`` on ``window`` carries the request, so the calling
- * screen needs no direct reference to ``<ChatPane />``.
- */
+/** Ask or open the chat from anywhere on a project page (Findings "Investigate", ongoing background chat. */
 import type { ChatMode } from '../../api/types';
 
 export type ChatAsk = {

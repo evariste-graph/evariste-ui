@@ -1,6 +1,4 @@
-/**
- * React entrypoint for Évariste UI.
- */
+/** React entrypoint for Évariste UI. */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

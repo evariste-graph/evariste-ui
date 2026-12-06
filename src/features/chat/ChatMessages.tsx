@@ -1,10 +1,4 @@
-/**
- * Transcript and message rendering components for ``<ChatPane />``.
- *
- * ``ChatTranscript``, ``MessageBubble``, ``ChangesBlock``, and ``FinishedTrace``
- * are wrapped in ``React.memo`` with a module-level ``REMARK_PLUGINS`` array so
- * typing in ``ComposerBox`` never re-parses Markdown or diffs.
- */
+/** Transcript and message rendering components for ``<ChatPane />``. */
 import { memo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -318,10 +312,7 @@ export const ChangesBlock = memo(function ChangesBlock({ changes }: { changes: F
   );
 });
 
-/**
- * Above a finished answer: which Évariste tools it used, always shown,
- * and the rest of the work folded into one line that opens the trace.
- */
+/** Above a finished answer: which Évariste tools it used, always shown, and the rest of the work folded into. */
 export const FinishedTrace = memo(function FinishedTrace({ items }: { items: TraceItem[] }) {
   const [open, setOpen] = useState(false);
   const usage = evaristeUsage(items);
@@ -351,6 +342,30 @@ export const FinishedTrace = memo(function FinishedTrace({ items }: { items: Tra
   );
 });
 
+function JobControls({ turnId, stopping, onStop }: { turnId?: string; stopping?: boolean; onStop?: () => void }) {
+  return (
+    <>
+      {turnId && (
+        <span className="font-mono text-[10px] text-brand-mute/80" title={`Running job ID: ${turnId}`}>
+          job #{turnId.slice(0, 8)}
+        </span>
+      )}
+      {onStop && (
+        <button
+          type="button"
+          disabled={stopping}
+          onClick={onStop}
+          title="Stop this working job"
+          className="ml-auto inline-flex items-center gap-1 rounded-full border border-brand-danger/40 bg-brand-danger/10 px-2 py-0.5 text-[10.5px] font-medium text-brand-danger hover:bg-brand-danger hover:text-white transition-colors disabled:opacity-50"
+        >
+          <Square size={8} fill="currentColor" />
+          <span>{stopping ? 'Stopping…' : 'Stop'}</span>
+        </button>
+      )}
+    </>
+  );
+}
+
 /** The turn as it streams: steps folded, Évariste calls glowing, text revealed smoothly. */
 export function LiveTurn({
   items,
@@ -371,23 +386,7 @@ export function LiveTurn({
         <span className="font-medium text-brand-text">Évariste</span>
         <Loader2 size={11} className="animate-spin text-brand-violet" />
         {quiet && <span>working…</span>}
-        {turnId && (
-          <span className="font-mono text-[10px] text-brand-mute/80" title={`Running job ID: ${turnId}`}>
-            job #{turnId.slice(0, 8)}
-          </span>
-        )}
-        {onStop && (
-          <button
-            type="button"
-            disabled={stopping}
-            onClick={onStop}
-            title="Stop this working job"
-            className="ml-auto inline-flex items-center gap-1 rounded-full border border-brand-danger/40 bg-brand-danger/10 px-2 py-0.5 text-[10.5px] font-medium text-brand-danger hover:bg-brand-danger hover:text-white transition-colors disabled:opacity-50"
-          >
-            <Square size={8} fill="currentColor" />
-            <span>{stopping ? 'Stopping…' : 'Stop'}</span>
-          </button>
-        )}
+        <JobControls turnId={turnId} stopping={stopping} onStop={onStop} />
       </div>
       <div className="pl-6">
         <TraceView items={items} live />
@@ -413,23 +412,7 @@ export function ThinkingIndicator({
         <span className="w-1 h-1 rounded-full bg-brand-violet animate-pulse-dot" style={{ animationDelay: '150ms' }} />
         <span className="w-1 h-1 rounded-full bg-brand-violet animate-pulse-dot" style={{ animationDelay: '300ms' }} />
       </div>
-      {turnId && (
-        <span className="font-mono text-[10px] text-brand-mute/80" title={`Running job ID: ${turnId}`}>
-          job #{turnId.slice(0, 8)}
-        </span>
-      )}
-      {onStop && (
-        <button
-          type="button"
-          disabled={stopping}
-          onClick={onStop}
-          title="Stop this working job"
-          className="ml-auto inline-flex items-center gap-1 rounded-full border border-brand-danger/40 bg-brand-danger/10 px-2 py-0.5 text-[10.5px] font-medium text-brand-danger hover:bg-brand-danger hover:text-white transition-colors disabled:opacity-50"
-        >
-          <Square size={8} fill="currentColor" />
-          <span>{stopping ? 'Stopping…' : 'Stop'}</span>
-        </button>
-      )}
+      <JobControls turnId={turnId} stopping={stopping} onStop={onStop} />
     </div>
   );
 }

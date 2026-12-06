@@ -1,13 +1,4 @@
-/**
- * Callers around the API, curves across the gap.
- *
- * The overview is :func:`buildOverview`: the API in the middle, each
- * calling repo in a column beside it, at the grain the depth picks.
- * ``calls_http`` is stored source → target, frontend caller to
- * backend endpoint (see ``link_frontend_to_backend``). A click on a
- * function or route opens the functions on that path: what it calls,
- * what calls it across the gap, and the functions inside it.
- */
+/** Callers around the API, curves across the gap. */
 import { useEffect, useMemo, useState } from 'react';
 import {
   Controls,
@@ -111,10 +102,7 @@ export function LinkBoard({
     [contract],
   );
 
-  // Follow the agent: frame the first touched node only when it sits
-  // on a request path (has routes in its story) or the user already
-  // focused a symbol. Reading a config/helper file must not replace
-  // the overview with a lone non-route card.
+  // Follow the agent: frame the first touched node only when it sits on a request path (has routes in its.
   useEffect(() => {
     const hit = [...active].find((id) => byId.has(id));
     if (!hit) return;
@@ -362,10 +350,7 @@ export function LinkBoard({
 function NetNode({ data }: NodeProps<NetData>) {
   const [hovered, setHovered] = useState(false);
   const front = data.side === 'front';
-  // The dot is the inner end of the row: right for front, left for
-  // back. Across-the-gap lines leave and arrive there. Parent lines
-  // use the top and bottom of that same dot, so they stay in the
-  // column instead of running out through the label.
+  // The dot is the inner end of the row: right for front, left for back.
   const onDot = front
     ? { left: 'auto', right: 0, opacity: 0 }
     : { left: 0, right: 'auto', opacity: 0 };
@@ -411,9 +396,7 @@ function Label({ data, text }: { data: NetData; text: string }) {
   );
 }
 
-/** A route (or router) of the API, in the middle column. Lines come
- *  in on both sides: ``l-in`` from the left callers, ``r-in`` from the
- *  right ones. */
+/** A route (or router) of the API, in the middle column. */
 function HubNode({ data }: NodeProps<NetData>) {
   const [hovered, setHovered] = useState(false);
   const [verb, ...rest] = data.label.split(' ');

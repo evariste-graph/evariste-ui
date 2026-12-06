@@ -1,9 +1,4 @@
-/**
- * Per-service Live build line: one collapsed log under each microservice.
- *
- * Prefer ``LiveServiceRail`` in Workbench; this file keeps the hook re-exports
- * and a tiny expandable log row used inside that rail.
- */
+/** Per-service Live build line: one collapsed log under each microservice. */
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 

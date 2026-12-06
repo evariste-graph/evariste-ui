@@ -1,9 +1,4 @@
-/**
- * Environment → Database: sealed named databases only (what chat actually uses).
- *
- * The old "Describe" brief left phantom rows with no host ("Instance not set").
- * This panel reads ``listDatabases`` — real connections — grouped by host.
- */
+/** Environment → Database: sealed named databases only (what chat actually uses). */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Database, Plus, Server } from 'lucide-react';
 

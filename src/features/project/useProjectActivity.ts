@@ -1,16 +1,4 @@
-/**
- * Live "where the agent is working" socket.
- *
- * Each read or write is published on ``/user/projects/{id}/activity``. This module
- * shares ONE WebSocket per ``projectId`` across every mounted caller
- * (ChatPane, LiveChip, ArchitectureMap, GraphView, Workbench) so the
- * browser does not open 4–5 duplicate sockets and parse every event
- * 4–5 times.
- *
- * Browsers cannot set an Authorization header on a WebSocket, so the
- * session token travels as ``?token=``.
- */
-import { useAppAuth } from '../../auth/useAppAuth';
+/** Live "where the agent is working" socket. */
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { DbApprovalView } from '../../api/client';
 import { checkServerDeployReload } from '../../deployReload';
@@ -44,8 +32,7 @@ export type WorkEvent = {
   verified?: number;
 };
 
-/** A chat turn as it happens: thinking and answer text, and each tool call.
- *  ``evariste`` marks a call into Évariste's graph tools. */
+/** A chat turn as it happens: thinking and answer text, and each tool call. */
 export type ChatEvent =
   | { type: 'chat'; kind: 'thinking' | 'text' | 'status'; text: string }
   | { type: 'chat'; kind: 'step'; tool: string; target: string; evariste?: boolean };
@@ -80,7 +67,6 @@ type Channel = {
   closeTimer?: ReturnType<typeof setTimeout>;
   tries: number;
   cancelled: boolean;
-  getToken: () => Promise<string | null>;
 };
 
 const channels = new Map<string, Channel>();
@@ -93,20 +79,15 @@ function startChannel(projectId: string, ch: Channel) {
   ch.cancelled = false;
   const again = () => {
     if (ch.cancelled) return;
-    ch.retry = setTimeout(() => { void connect(); }, Math.min(15_000, 500 * 2 ** ch.tries));
+    ch.retry = setTimeout(connect, Math.min(15_000, 500 * 2 ** ch.tries));
     ch.tries += 1;
   };
 
-  const connect = async () => {
-    const token = await ch.getToken();
+  const connect = () => {
     if (ch.cancelled) return;
-    if (!token) {
-      again();
-      return;
-    }
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const socket = new WebSocket(
-      `${proto}//${window.location.host}/user/projects/${encodeURIComponent(projectId)}/activity?token=${encodeURIComponent(token)}`,
+      `${proto}//${window.location.host}/user/projects/${encodeURIComponent(projectId)}/activity`,
     );
     ch.socket = socket;
     socket.onopen = () => {
@@ -162,10 +143,10 @@ function startChannel(projectId: string, ch: Channel) {
       }
     };
   };
-  void connect();
+  connect();
 }
 
-function acquireChannel(projectId: string, getToken: () => Promise<string | null>): Channel {
+function acquireChannel(projectId: string): Channel {
   let ch = channels.get(projectId);
   if (!ch) {
     ch = {
@@ -177,12 +158,10 @@ function acquireChannel(projectId: string, getToken: () => Promise<string | null
       socket: null,
       tries: 0,
       cancelled: false,
-      getToken,
     };
     channels.set(projectId, ch);
     startChannel(projectId, ch);
   } else {
-    ch.getToken = getToken;
     if (ch.closeTimer) {
       clearTimeout(ch.closeTimer);
       ch.closeTimer = undefined;
@@ -212,20 +191,19 @@ function releaseChannel(projectId: string, ch: Channel) {
 
 /** Call ``onEvent`` for each project event on the shared socket. */
 export function useProjectEvent(projectId: string | null, onEvent: (ev: ProjectEvent) => void): void {
-  const { getToken } = useAppAuth();
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
 
   useEffect(() => {
     if (!projectId) return;
-    const ch = acquireChannel(projectId, getToken);
+    const ch = acquireChannel(projectId);
     const cb = (ev: ProjectEvent) => { onEventRef.current(ev); };
     ch.eventListeners.add(cb);
     return () => {
       ch.eventListeners.delete(cb);
       releaseChannel(projectId, ch);
     };
-  }, [projectId, getToken]);
+  }, [projectId]);
 }
 
 export function useProjectActivity(
@@ -236,31 +214,30 @@ export function useProjectActivity(
   focus: WorkEvent | null;
   sessions: LiveSession[];
 } {
-  const { getToken } = useAppAuth();
   const onChatRef = useRef(onChat);
   onChatRef.current = onChat;
 
   useEffect(() => {
     if (!projectId) return;
-    const ch = acquireChannel(projectId, getToken);
+    const ch = acquireChannel(projectId);
     const chatCb = (ev: ChatEvent) => { onChatRef.current?.(ev); };
     ch.chatListeners.add(chatCb);
     return () => {
       ch.chatListeners.delete(chatCb);
       releaseChannel(projectId, ch);
     };
-  }, [projectId, getToken]);
+  }, [projectId]);
 
   const subscribe = useCallback((notify: () => void) => {
     if (!projectId) return () => {};
     let ch = channels.get(projectId);
     if (!ch) {
-      ch = acquireChannel(projectId, getToken);
+      ch = acquireChannel(projectId);
       releaseChannel(projectId, ch);
     }
     ch.listeners.add(notify);
     return () => { ch?.listeners.delete(notify); };
-  }, [projectId, getToken]);
+  }, [projectId]);
 
   const getSnapshot = useCallback((): ActivitySnapshot => {
     if (!projectId) return EMPTY_SNAPSHOT;

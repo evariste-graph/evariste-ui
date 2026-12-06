@@ -1,6 +1,4 @@
-/**
- * App chrome — sidebar + main workspace column + persistent right-rail ChatPane.
- */
+/** App chrome — sidebar + main workspace column + persistent right-rail ChatPane. */
 import { EvaristeLogo } from '../ui/EvaristeLogo';
 import { FolderGit2, Plug, type LucideIcon } from 'lucide-react';
 import { NavLink, Outlet, matchPath, useLocation } from 'react-router-dom';

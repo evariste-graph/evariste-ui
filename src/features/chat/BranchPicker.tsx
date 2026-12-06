@@ -1,17 +1,4 @@
-/**
- * Which branch a chat works on.
- *
- * The chip says it in words: a new branch in every repo (the default),
- * the current branches (Ask and Plan, which never edit), or the
- * branches picked per repo. A click opens a modal that fetches each
- * repo's branches from its remote, so branches pushed elsewhere show.
- * The branch can change mid-conversation; the modal asks whether Live and
- * the graph move with it (yes unless unticked).
- *
- * ``BranchChoice`` is a discriminated union: ``kind`` tells TypeScript
- * which shape it holds, so ``choice.branches`` only type-checks after
- * ``choice.kind === 'pick'``.
- */
+/** Which branch a chat works on. */
 import { Check, GitBranch, GitBranchPlus, Loader2, RefreshCw, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -28,11 +15,7 @@ export type BranchChoice =
 
 const short = (repo: string) => repo.split('/').pop() ?? repo;
 
-/**
- * What can follow ``evariste/`` in a branch the server accepts:
- * letters, digits, ``.``, ``_`` and ``-``. Anything else becomes a
- * dash, and runs of dots collapse because git refuses ``..``.
- */
+/** What can follow ``evariste/`` in a branch the server accepts: letters, digits, ``.``, ``_`` and ``-``. */
 export function branchSlug(raw: string): string {
   return raw.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/\.{2,}/g, '.').replace(/^[-.]+/, '').slice(0, 80);
 }

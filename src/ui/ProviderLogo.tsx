@@ -1,7 +1,4 @@
-/**
- * Brand marks for the BYOK LLM providers, drawn inline so they need no
- * network request and inherit size from the caller.
- */
+/** Brand marks for the BYOK LLM providers, drawn inline so they need no network request and inherit size from. */
 import { useId } from 'react';
 
 import type { ChatProvider, LLMProvider } from '../api/types';

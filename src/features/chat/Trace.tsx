@@ -1,15 +1,4 @@
-/**
- * How a chat turn reached its answer, drawn compactly.
- *
- * The server streams three things: thinking, answer text and tool
- * steps. Consecutive steps fold into one line ("Edited 3 files, read
- * 5"); the calls into Évariste's graph stay visible as glowing chips,
- * because they are what makes the answer grounded. Thinking folds to
- * one line once the turn moves on. Answer text is revealed a few
- * characters per frame, so 160-character bursts from the socket read
- * as a smooth stream: each arrival paints on the next frame, and a
- * burst spreads over a few frames instead of landing in one jump.
- */
+/** How a chat turn reached its answer, drawn compactly. */
 import { isValidElement, memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -37,9 +26,7 @@ const ICON = { edit: FilePen, read: FileSearch, search: Search, shell: Terminal,
 const categoryOf = (s: Step): Category => CATEGORY[s.tool] ?? 'other';
 const fileName = (path: string) => path.split('/').pop() || path;
 
-/** Consecutive steps become one block; thinking and text stay as they came.
- *  A status line only says what is happening now: once anything follows it,
- *  or the turn is over, it is gone. */
+/** Consecutive steps become one block; thinking and text stay as they came. */
 function blocks(items: TraceItem[], live: boolean): Block[] {
   const out: Block[] = [];
   items.forEach((item, i) => {
@@ -86,15 +73,7 @@ export function evaristeUsage(items: TraceItem[]): { tool: string; count: number
   return [...counts].map(([tool, count]) => ({ tool, count })).sort((a, b) => b.count - a.count);
 }
 
-/**
- * ``target`` painted at frame rate while ``live``.
- *
- * The latest text lives in a ref, so a new chunk does not cancel the
- * frame that is about to paint. A short arrival (a token or two) shows
- * whole on the next frame. A burst spreads over a few frames, a third
- * of what is still hidden each time, so the line keeps moving instead
- * of pausing and then jumping. When the turn ends, the rest appears.
- */
+/** ``target`` painted at frame rate while ``live``. */
 export function useSmoothText(target: string, live: boolean): string {
   const goal = useRef(target);
   goal.current = target;
@@ -218,9 +197,7 @@ function Thinking({ text, live }: { text: string; live: boolean }) {
   );
 }
 
-/** The characters inside a markdown node. A fence's child is a `<code>` element,
- *  so a string is returned as itself, an array is joined, and an element is
- *  read through its `children` prop. */
+/** The characters inside a markdown node. */
 function nodeText(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node);
   if (Array.isArray(node)) return node.map(nodeText).join('');
@@ -228,53 +205,35 @@ function nodeText(node: ReactNode): string {
   return '';
 }
 
-/** A fenced block stays shut. The prose already said what the code does;
- *  opening it is a choice. Inline `code` never comes through here: markdown
- *  wraps only fences in `<pre>`. */
+/** A fenced block stays shut. */
 export function CodeFence({ children }: { children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   // The parser keeps a trailing newline, which would count as an extra line.
   const text = nodeText(children).replace(/\n$/, '');
   const lines = text ? text.split('\n').length : 0;
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="my-1 inline-flex items-center gap-1.5 text-[12.5px] text-brand-mute hover:text-brand-text"
-      >
-        <ChevronRight size={12} />
-        {lines} {lines === 1 ? 'line' : 'lines'} of code
-      </button>
-    );
-  }
   return (
-    <div className="my-2">
+    <div className={open ? 'my-2' : 'my-1'}>
       <button
         type="button"
-        onClick={() => setOpen(false)}
-        className="mb-1 inline-flex items-center gap-1.5 text-[12.5px] text-brand-mute hover:text-brand-text"
+        onClick={() => setOpen((o) => !o)}
+        className={`${open ? 'mb-1 ' : ''}inline-flex items-center gap-1.5 text-[12.5px] text-brand-mute hover:text-brand-text`}
       >
-        <ChevronRight size={12} className="rotate-90" />
-        Hide code
+        <ChevronRight size={12} className={open ? 'rotate-90' : undefined} />
+        {open ? 'Hide code' : `${lines} ${lines === 1 ? 'line' : 'lines'} of code`}
       </button>
-      <pre>{children}</pre>
+      {open && <pre>{children}</pre>}
     </div>
   );
 }
 
 export const chatMarkdown = { pre: CodeFence };
 
-/** Markdown for the part of an answer that will not change this frame.
- *  ``memo`` skips the parse when ``text`` is the same string. */
+/** Markdown for the part of an answer that will not change this frame. */
 const StableMarkdown = memo(function StableMarkdown({ text }: { text: string }) {
   return <ReactMarkdown remarkPlugins={[remarkGfm]} components={chatMarkdown}>{text}</ReactMarkdown>;
 });
 
-/** Completed paragraphs stay put. The open paragraph, or an unclosed
- *  code fence, is the only part parsed again as characters arrive.
- *  ``split('```')`` yields one more piece than there are fences, so an
- *  odd count means a fence is still open. */
+/** Completed paragraphs stay put. */
 function splitLive(text: string): { done: string; tail: string } {
   const fences = text.split('```').length - 1;
   if (fences % 2 === 1) {
@@ -320,11 +279,7 @@ export function TraceView({ items, live }: { items: TraceItem[]; live: boolean }
   );
 }
 
-/**
- * Keeps ``scroller`` pinned to the bottom while ``content`` grows, as
- * long as the reader is at the bottom. Scrolling up unpins it; coming
- * back down pins it again.
- */
+/** Keeps ``scroller`` pinned to the bottom while ``content`` grows, as long as the reader is at the bottom. */
 export function useStickToBottom(
   scroller: React.RefObject<HTMLElement>,
   content: React.RefObject<HTMLElement>,

@@ -1,8 +1,4 @@
-/**
- * Environment → Runtimes: one version picker per language (dotnet / node /
- * python / flutter). Same row shape for all — detected from the checkout,
- * overridable; install happens on next Live / migrate / shell use.
- */
+/** Environment → Runtimes: one version picker per language (dotnet / node / python / flutter). */
 import { useCallback, useEffect, useState } from 'react';
 import { Boxes } from 'lucide-react';
 

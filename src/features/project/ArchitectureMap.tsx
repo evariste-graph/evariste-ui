@@ -1,15 +1,4 @@
-/**
- * The project as an architecture. Each repo is a frame with its own
- * layer columns (Interface, Client, API, Services, Integrations, Data);
- * frontends stack on the left, backends on the right, databases last,
- * so HTTP calls cross the gap between them and repos never mix. Edges
- * are merged per cluster pair and weighted. Flow and Matrix are two
- * other shapes of the same data.
- *
- * While an agent works, the clusters it reads or edits light up, and
- * the clusters that depend on them glow softer: that is what the
- * change implies upstream.
- */
+/** The project as an architecture. */
 import {
   BaseEdge,
   Controls,
@@ -47,6 +36,7 @@ import { useProjectActivity, type WorkEvent } from './useProjectActivity';
 import { groupView, isGroup } from './archGroups';
 import { ArchFlow, type MapWork } from './ArchFlow';
 import { ArchMatrix } from './ArchMatrix';
+import { KnowledgeGraphView } from './KnowledgeGraphView';
 import { Segmented } from '../../ui/Segmented';
 import type { GitView, RepoGit } from '../../api/client';
 import { BranchLanes, ViewList, chatViews } from './GitPanel';
@@ -89,8 +79,7 @@ const BACK_LAYERS = new Set<ArchLayer>(['schema', 'service', 'integration', 'dat
 
 type Light = 'active' | 'implied' | null;
 
-/** What happened to a box: the agent read it, edited it, Évariste
- *  checked it or left a note on it, or the turn landed on it. */
+/** What happened to a box: the agent read it, edited it, Évariste checked it or left a note on it, or the. */
 type Mark = 'read' | 'edit' | 'verify' | 'annotate' | 'landed';
 const MARK: Record<Mark, { color: string; word: string }> = {
   read:     { color: '#a78bfa', word: 'read' },
@@ -127,8 +116,7 @@ type CardData = {
 type EdgeData = { step: boolean; pulse: Mark | null; reverse: boolean };
 type LaneData = { title: string; color: string; sub: string };
 type DbData = { db: ArchDatabase; width: number; height: number };
-/** The version of a repo the map was drawn from. ``ok`` when it is the
- *  commit the checkout is on now. */
+/** The version of a repo the map was drawn from. */
 type FrameBranch = { name: string; sha: string; ok: boolean; drawing: boolean; pinned: boolean; note: string };
 type FrameData = {
   repo: string; color: string; width: number; height: number; boxes: number;
@@ -152,9 +140,7 @@ function cardSubtitle(c: ArchCluster, folded: number): string {
   return `${n} ${n === 1 ? 'symbol' : 'symbols'}`;
 }
 
-// ─── Custom react-flow nodes ────────────────────────────────────
-// ``NodeProps<T>`` types ``data`` as ``T``. ``Handle`` marks where
-// edges attach: target on the left, source on the right.
+// Custom react-flow nodes ``NodeProps<T>`` types ``data`` as ``T``.
 function ClusterCard({ data }: NodeProps<CardData>) {
   const { cluster, light, dim, picked, repo, folded, live, trail, now } = data;
   const color = LANE_COLOR[cluster.layer];
@@ -178,9 +164,7 @@ function ClusterCard({ data }: NodeProps<CardData>) {
         // Lit boxes grow a little; the inner card is not positioned by
         // React Flow, so scaling it never moves the node.
         scale: light === 'active' ? '1.06' : light === 'implied' ? '1.025' : '1',
-        // ``--ev-c`` is a CSS variable the effect classes read their
-        // colour from; the cast is because React's style type has no
-        // custom properties.
+        // ``--ev-c`` is a CSS variable the effect classes read their colour from; the cast is because React's style.
         ['--ev-c' as string]: hue,
       }}
       title={folded ? `Open ${cluster.label}` : undefined}
@@ -220,8 +204,7 @@ function ClusterCard({ data }: NodeProps<CardData>) {
   );
 }
 
-/** Badges riding on the card's top edge: what happened to it lately,
- *  fading out as the event gets older. An annotation shows its note. */
+/** Badges riding on the card's top edge: what happened to it lately, fading out as the event gets older. */
 function TrailBadges({ trail, now }: { trail: Trace[]; now: number }) {
   if (trail.length === 0) return null;
   return (
@@ -245,17 +228,7 @@ function TrailBadges({ trail, now }: { trail: Trace[]; now: number }) {
   );
 }
 
-/**
- * An edge that carries what is happening on it. Reading or editing a
- * box sends particles along the edges into it (``reverse`` sends them
- * back toward the callers: the change travels upstream). A check by
- * Évariste runs one bright dash along the edge it is verifying.
- *
- * ``getBezierPath`` returns ``[d, labelX, labelY, ...]``; the
- * destructuring ``const [path] = …`` keeps only the SVG path string.
- * ``<animateMotion path=…>`` is SVG's own animation: it moves the
- * circle along that same path, forever, with no JavaScript per frame.
- */
+/** An edge that carries what is happening on it. */
 function PulseEdge(props: EdgeProps<EdgeData>) {
   const { id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style, data } = props;
   const geo = { sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition };
@@ -423,15 +396,7 @@ function visibleClusters(view: ArchitectureView, hidden: Set<string>): ArchClust
   return view.nodes.filter((c) => !c.repo || !hidden.has(c.repo));
 }
 
-/**
- * Order the boxes of each lane so edges cross as little as possible.
- *
- * This is the barycenter heuristic of layered graph drawing: a box
- * moves to the average row of its neighbours in the lanes already
- * placed. Sweeping left→right then right→left a few times converges
- * on a picture where connected boxes sit at the same height. Tables
- * stay grouped by database so the frames don't overlap.
- */
+/** Order the boxes of each lane so edges cross as little as possible. */
 function orderLanes(
   lanes: ArchCluster[][],
   edges: ArchitectureView['edges'],
@@ -550,9 +515,7 @@ function layout(
     };
   });
 
-  // Three sides, left to right the way a request travels: frontends,
-  // backends, databases. Each side stacks its blocks; repos never share
-  // a column with another repo.
+  // Three sides, left to right the way a request travels: frontends, backends, databases.
   const sides = [0, 1, 2].map((s) => blocks
     .filter((b) => b.side === s)
     .sort((a, b) => (a.repo === null ? 1 : 0) - (b.repo === null ? 1 : 0) || (a.repo ?? '').localeCompare(b.repo ?? '')));
@@ -632,9 +595,7 @@ function layout(
     // lanes they are always drawn, faint until something is picked.
     if (sameLane && !touched) continue;
     const hot = (lit.has(e.target) || lit.has(e.source)) && (implied.has(e.source) || lit.has(e.source));
-    // A check on two boxes verifies the edge between them; a check on
-    // one box runs along every edge it has. Reads and edits flow on
-    // the edges that carry the change upstream.
+    // A check on two boxes verifies the edge between them; a check on one box runs along every edge it has.
     const checking = work.live === 'verify' || work.live === 'annotate';
     const pulse: Mark | null = !work.live ? null
       : checking
@@ -663,8 +624,7 @@ function layout(
 }
 
 // ─── Panels ─────────────────────────────────────────────────────
-/** One repo's versions beside the map: the branch the map shows (the
- *  chat's, or its own), the chat's and Live's, and every branch over time. */
+/** One repo's versions beside the map: the branch the map shows (the chat's, or its own), the chat's and. */
 function RepoVersionPanel({ repo, busy, drawing, error, onClose, onSwitch, onShow, onPull }: {
   repo: RepoGit;
   busy: string | null;
@@ -839,8 +799,7 @@ function ClusterPanel({
   );
 }
 
-/** Columns of a table or fields of a schema, one row each. A foreign
- *  key is a link to the table it references. */
+/** Columns of a table or fields of a schema, one row each. */
 function FieldList({ fields, onPickTable }: { fields: ArchField[]; onPickTable?: (table: string) => void }) {
   return (
     <div className="rounded-lg border border-brand-border divide-y divide-brand-border/60">
@@ -906,15 +865,7 @@ function Flow({
 }
 
 // ─── Work trail ─────────────────────────────────────────────────
-/**
- * Remembers, per box, what happened to it in the last ``TRAIL_MS``:
- * the socket only holds the latest event, the trail keeps the ones
- * before it so the map shows the path of the turn, not one spot.
- *
- * Each socket message is a new ``focus`` object, so the effect runs
- * once per event. ``now`` ticks every second while anything is on the
- * trail, which ages the badges and drops the expired ones.
- */
+/** Remembers, per box, what happened to it in the last ``TRAIL_MS``: the socket only holds the latest event. */
 function useWorkTrail(view: ArchitectureView | null, focus: WorkEvent | null) {
   const [trail, setTrail] = useState<Map<string, Trace[]>>(() => new Map());
   const [now, setNow] = useState(() => Date.now());
@@ -960,8 +911,7 @@ function useWorkTrail(view: ArchitectureView | null, focus: WorkEvent | null) {
   return { trail, now };
 }
 
-/** Where the map opens: the whole project when it is readable at that
- *  size, else its top-left corner at ``READ_ZOOM``. */
+/** Where the map opens: the whole project when it is readable at that size, else its top-left corner at. */
 function openAt(rf: ReactFlowInstance, nodes: RFNode[], box: DOMRect | undefined) {
   if (!box || nodes.length === 0) return;
   let w = 0;
@@ -981,9 +931,7 @@ function openAt(rf: ReactFlowInstance, nodes: RFNode[], box: DOMRect | undefined
   }
 }
 
-/** Glide the camera to the boxes being worked on when they are off
- *  screen, so the work is always in view. Never zooms out below
- *  ``READ_ZOOM``. */
+/** Glide the camera to the boxes being worked on when they are off screen, so the work is always in view. */
 function follow(rf: ReactFlowInstance, nodes: RFNode[], lit: Set<string>, box: DOMRect | undefined) {
   if (!box || box.width < 120 || box.height < 120) return;
   const boxes = nodes.filter(
@@ -1005,8 +953,13 @@ function follow(rf: ReactFlowInstance, nodes: RFNode[], lit: Set<string>, box: D
 }
 
 // ─── Map ────────────────────────────────────────────────────────
-type Shape = 'map' | 'flow' | 'matrix';
-const SHAPES: ReadonlyArray<readonly [Shape, string]> = [['map', 'Map'], ['flow', 'Flow'], ['matrix', 'Matrix']];
+type Shape = 'map' | 'flow' | 'matrix' | 'knowledge';
+const SHAPES: ReadonlyArray<readonly [Shape, string]> = [
+  ['map', 'Map'],
+  ['flow', 'Flow'],
+  ['matrix', 'Matrix'],
+  ['knowledge', 'Knowledge Graph'],
+];
 
 function MapInner({ projectId }: { projectId: string }) {
   const api = useApi();
@@ -1098,9 +1051,7 @@ function MapInner({ projectId }: { projectId: string }) {
     (rf: ReactFlowInstance) => openAt(rf, nodesRef.current, wrap.current?.getBoundingClientRect()),
     [],
   );
-  // ``useReactFlow`` reaches the same instance from outside <ReactFlow>,
-  // through the provider around this component. Each event is a new
-  // ``lit`` set, so this runs once per event.
+  // ``useReactFlow`` reaches the same instance from outside <ReactFlow>, through the provider around this.
   const rf = useReactFlow();
   useEffect(() => {
     if (shape === 'map' && lit.size > 0) follow(rf, nodesRef.current, lit, wrap.current?.getBoundingClientRect());
@@ -1191,6 +1142,9 @@ function MapInner({ projectId }: { projectId: string }) {
         {shape === 'flow' && <ArchFlow view={shownView ?? view} layers={LANES} repos={repos} height={620} work={work} />}
         {shape === 'matrix' && (
           <ArchMatrix view={shownView ?? view} layers={LANES} repos={repos} picked={picked} onPick={pick} work={work} />
+        )}
+        {shape === 'knowledge' && (
+          <KnowledgeGraphView projectId={projectId} version={shownVersion} />
         )}
         {shape !== 'map' && line && (
           <div

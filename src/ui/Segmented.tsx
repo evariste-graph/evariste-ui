@@ -1,7 +1,4 @@
-/**
- * A row of pill buttons, one selected. ``T`` is the option value type,
- * so ``onChange`` hands back the same type the caller passed in.
- */
+/** A row of pill buttons, one selected. */
 export function Segmented<T extends string | number>({ value, options, onChange }: {
   value: T;
   options: ReadonlyArray<readonly [T, string]>;

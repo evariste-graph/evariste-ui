@@ -1,9 +1,4 @@
-/**
- * In Local Self-Hosted Mode (``IS_LOCAL_MODE``), Évariste runs as a
- * single-project workspace: opening ``/``, ``/dashboard``, or ``/projects``
- * resolves the one workspace project and navigates directly into its
- * ``ProjectDetailPage`` (``/projects/:id``).
- */
+/** In Local Self-Hosted Mode (``IS_LOCAL_MODE``), Évariste runs as a single-project workspace: opening ``/``. */
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 

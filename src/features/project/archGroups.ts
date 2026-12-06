@@ -1,15 +1,4 @@
-/**
- * Fold a crowded column of one repo into folders.
- *
- * Each (repo, layer) cell with more than ``GROUP_AT`` boxes is split by
- * the folders its files live in: the first folder where the paths part
- * ways becomes one box per folder (``services/``, ``components/`` …).
- * Opening a folder shows what is inside, folded again one level deeper.
- * Edges between merged boxes merge too (weights add up, self-loops
- * drop), and the symbol index points at the folder, so live activity
- * still lights the right box. Tables keep their own boxes: they sit
- * inside a database frame.
- */
+/** Fold a crowded column of one repo into folders. */
 import type { ArchCluster, ArchEdge, ArchitectureView } from '../../api/client';
 
 export const GROUP_AT = 6;

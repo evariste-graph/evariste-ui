@@ -5,11 +5,7 @@ const SCREEN = { width: 390, height: 844 };
 const BEZEL = 12;
 const OUTER = { width: SCREEN.width + 2 * BEZEL, height: SCREEN.height + 2 * BEZEL };
 
-/**
- * A mobile app's web build inside a phone. The screen keeps a real phone's
- * size, so the app lays out as on a device; the whole phone is scaled down
- * to fit the space it is given.
- */
+/** A mobile app's web build inside a phone. */
 export function PhoneFrame({ children }: { children: ReactNode }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);

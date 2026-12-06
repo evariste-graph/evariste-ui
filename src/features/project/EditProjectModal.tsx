@@ -1,10 +1,4 @@
-/**
- * Rename a project and edit its description (``PATCH /user/projects/{id}``).
- *
- * Only the fields that changed are sent. An emptied description is sent
- * as ``null``, which clears it. A name another project uses comes back
- * as 409 and shows under the field.
- */
+/** Rename a project and edit its description (``PATCH /user/projects/{id}``). */
 import { useState } from 'react';
 
 import { useApi, type Project } from '../../api/client';

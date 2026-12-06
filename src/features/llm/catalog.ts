@@ -1,62 +1,19 @@
-/**
- * LLM catalog + BYOK key storage.
- *
- * Two things live here:
- *
- * 1. ``LLM_MODELS`` — the static per-provider list of models the
- *    user can pick in the chat composer. Models are *chosen*, not
- *    typed, so we need a canonical list. Keeping it in a single
- *    file (rather than fetched from the backend) means an offline
- *    frontend still boots cleanly, and we can refresh the catalog
- *    with a frontend-only PR when a provider ships a new model.
- *
- * 2. ``getProviderKey`` / ``setProviderKey`` / ``connectedProviders``
- *    — BYOK key storage keyed per provider. Keys live in
- *    ``localStorage`` ONLY. They never touch the server at rest;
- *    they're sent on each ``POST /user/projects/{id}/ask`` body in
- *    the ``llm_api_key`` field, same as before. The *location where
- *    the user enters them* moved to the Integrations page (so the
- *    chat only picks models), hence this module.
- *
- * The legacy single-key storage (``evariste.llm.key`` paired with
- * ``evariste.llm.provider``) is read once at module load and
- * migrated to the per-provider shape via :func:`_migrateLegacyKey`
- * so an existing user doesn't have to re-paste their key after this
- * ship.
- */
+/** LLM catalog + BYOK key storage. */
 import type { ChatProvider, LLMProvider, ReasoningLevel } from '../../api/types';
 
-// ────────────────────────────────────────────────────────────────────
 // Model catalog
-// ────────────────────────────────────────────────────────────────────
 
-/** One entry in the picker.  ``id`` is what we send to the backend
- *  on the ``model`` field of ``AskRequest``; ``label`` is the
- *  human-readable name shown in the dropdown. */
+/** One entry in the picker. */
 export interface LLMModel {
   readonly id: string;
   readonly label: string;
-  /** Accepts a reasoning level (Claude effort, OpenAI reasoning_effort,
-   *  Gemini thinking budget). */
+  /** Accepts a reasoning level (Claude effort, OpenAI reasoning_effort, Gemini thinking budget). */
   readonly reasoning?: boolean;
   /** Accepts ``temperature``. Claude 4.7+ and reasoning models do not. */
   readonly temperature?: boolean;
 }
 
-/** Static catalog of pick-able models per provider.
- *
- *  Design notes:
- *
- *  * Order within each provider is "newest / most-capable first" —
- *    the first entry becomes the default on provider connect.
- *  * We don't list EVERY historical model (e.g. no ``gpt-3.5``).
- *    If a user wants an older model, they can still send it via
- *    the API directly; the UI's job is to narrow the choice to
- *    "the models you'd actually want".
- *  * Adding a model is a one-line change here — intentional, so
- *    we can keep the catalog current with provider rollouts
- *    without touching the chat component.
- */
+/** Static catalog of pick-able models per provider. */
 export const LLM_MODELS: Record<LLMProvider, readonly LLMModel[]> = {
   // OpenRouter ids are ``vendor/model``. This list stands in until the
   // server's own arrives (:func:`setHostedModels`).
@@ -91,8 +48,7 @@ export const LLM_MODELS: Record<LLMProvider, readonly LLMModel[]> = {
   ],
 };
 
-/** The models Évariste offers on its key, from ``GET /user/billing/hosted-models``.
- *  An empty list (a server without the key) keeps the list above. */
+/** The models Évariste offers on its key, from ``GET /user/hosted-models``. */
 export function setHostedModels(
   models: readonly { id: string; label: string; reasoning: boolean }[],
 ): void {
@@ -100,9 +56,7 @@ export function setHostedModels(
   LLM_MODELS.openrouter = models.map((m) => ({ id: m.id, label: m.label, reasoning: m.reasoning }));
 }
 
-/** Human-readable provider name, for pill labels + settings tiles.
- *  Centralising this means every surface stays consistent (the chat
- *  pill, the integrations tile, future admin screens). */
+/** Human-readable provider name, for pill labels + settings tiles. */
 export const PROVIDER_LABELS: Readonly<Record<LLMProvider, string>> = {
   openrouter: 'OpenRouter',
   openai: 'OpenAI',
@@ -110,16 +64,13 @@ export const PROVIDER_LABELS: Readonly<Record<LLMProvider, string>> = {
   gemini: 'Gemini',
 };
 
-/** Every provider the catalog knows about, in display order. The
- *  Integrations page iterates this to render tiles — ordering here
- *  controls the ordering there. */
+/** Every provider the catalog knows about, in display order. */
 export const ALL_PROVIDERS: readonly LLMProvider[] = ['openrouter', 'openai', 'anthropic', 'gemini'];
 
 /** Providers Évariste can run on its configured server key when the user has none. */
 export const HOSTED_PROVIDERS: readonly LLMProvider[] = ['openrouter'];
 
-/** Default model for a provider — first entry in the catalog, chosen
- *  as "the newest / most-capable" by the sort rule above. */
+/** Default model for a provider — first entry in the catalog, chosen as "the newest / most-capable" by the. */
 export function defaultModelFor(provider: LLMProvider): LLMModel {
   return LLM_MODELS[provider][0] as LLMModel;
 }
@@ -135,13 +86,7 @@ export function providerForModel(modelId: string): ChatProvider | null {
   return null;
 }
 
-// ────────────────────────────────────────────────────────────────────
 // Per-provider BYOK key storage
-// ────────────────────────────────────────────────────────────────────
-// Keys live under ``evariste.llm.<provider>.key``. We keep them
-// scoped per-provider rather than one global key so the user can
-// have (say) an OpenAI key AND an Anthropic key connected at the
-// same time and switch models without re-pasting.
 
 const _KEY_PREFIX = 'evariste.llm.';
 const _KEY_SUFFIX = '.key';
@@ -150,23 +95,17 @@ function _storageKey(provider: LLMProvider): string {
   return `${_KEY_PREFIX}${provider}${_KEY_SUFFIX}`;
 }
 
-/** Read the BYOK key for one provider, or ``''`` if unset.
- *  Returning ``''`` rather than ``null`` lets call sites do a
- *  simple falsy check (``if (!key)``) without a null coalesce. */
+/** Read the BYOK key for one provider, or ``''`` if unset. */
 export function getProviderKey(provider: LLMProvider): string {
   try {
     return localStorage.getItem(_storageKey(provider)) ?? '';
   } catch {
-    // ``localStorage`` throws when disabled (private browsing on
-    // Safari, SSR hydration mismatches, …).  Falling back to
-    // "no key" means the UI still renders; the user will see the
-    // "Connect in Integrations" nudge instead of a crash.
+    // ``localStorage`` throws when disabled (private browsing on Safari, SSR hydration mismatches, …).
     return '';
   }
 }
 
-/** Persist a key for one provider.  Empty string clears it (callers
- *  typically go through :func:`clearProviderKey` for intent). */
+/** Persist a key for one provider. */
 export function setProviderKey(provider: LLMProvider, key: string): void {
   try {
     if (key.trim() === '') {
@@ -175,49 +114,33 @@ export function setProviderKey(provider: LLMProvider, key: string): void {
       localStorage.setItem(_storageKey(provider), key.trim());
     }
   } catch {
-    // Non-fatal — a disabled localStorage means we just don't
-    // persist. The in-memory state in the Integrations page will
-    // still reflect what the user typed for this session.
+    // Non-fatal — a disabled localStorage means we just don't persist.
   }
 }
 
-/** Explicit clear — same as ``setProviderKey(p, '')`` but reads
- *  better at call sites that mean "disconnect this provider". */
+/** Explicit clear — same as ``setProviderKey(p, '')`` but reads better at call sites that mean "disconnect. */
 export function clearProviderKey(provider: LLMProvider): void {
   setProviderKey(provider, '');
 }
 
-/** List every provider that currently has a non-empty key.  Used by
- *  the chat's model picker to decide which optgroups are enabled
- *  and by the Integrations page to show per-tile status. */
+/** List every provider that currently has a non-empty key. */
 export function connectedProviders(): LLMProvider[] {
   return ALL_PROVIDERS.filter((p) => getProviderKey(p) !== '');
 }
 
-// ────────────────────────────────────────────────────────────────────
 // One-shot legacy migration
-// ────────────────────────────────────────────────────────────────────
-// Pre-rework: a single ``evariste.llm.key`` paired with
-// ``evariste.llm.provider`` held the one active key.  Users on the
-// old shape should NOT have to re-paste on upgrade.
 
 const _LEGACY_KEY_STORAGE = 'evariste.llm.key';
 const _LEGACY_PROVIDER_STORAGE = 'evariste.llm.provider';
 
-/** Migrate the legacy single-key storage into the per-provider
- *  shape.  Idempotent: once the legacy slot is cleared, re-running
- *  is a no-op.  Called at module load so by the time any component
- *  queries :func:`connectedProviders` the migration has happened. */
+/** Migrate the legacy single-key storage into the per-provider shape. */
 function _migrateLegacyKey(): void {
   try {
     const legacyKey = localStorage.getItem(_LEGACY_KEY_STORAGE);
     const legacyProvider = localStorage.getItem(_LEGACY_PROVIDER_STORAGE);
     if (!legacyKey || !legacyProvider) return;
     if (!(ALL_PROVIDERS as readonly string[]).includes(legacyProvider)) return;
-    // Only copy if the destination is empty — if the user already
-    // has a per-provider key, respect it (someone could re-paste
-    // on a dev build before the legacy slot cleared on the main
-    // build; last-write-wins would be wrong here).
+    // Only copy if the destination is empty — if the user already has a per-provider key, respect it (someone.
     const typed = legacyProvider as LLMProvider;
     if (getProviderKey(typed) === '') {
       setProviderKey(typed, legacyKey);
@@ -231,20 +154,11 @@ function _migrateLegacyKey(): void {
 
 _migrateLegacyKey();
 
-// ────────────────────────────────────────────────────────────────────
 // Picked-model storage
-// ────────────────────────────────────────────────────────────────────
-// Separate from provider keys because it isn't a secret and because
-// it survives disconnecting one provider and connecting another.
-// Default is the newest OpenAI model (chosen arbitrarily — if the
-// user hasn't connected anything yet, the picker is disabled and
-// this value never gets used).
 
 const _MODEL_STORAGE = 'evariste.llm.model';
 
-/** The last-picked model id, falling back to the first connected
- *  provider's default, or the OpenAI default if nothing's connected
- *  yet.  Called by ChatPane as its ``useState`` initialiser. */
+/** The last-picked model id, falling back to the first connected provider's default, or the OpenAI default if. */
 export function initialModelId(): string {
   const stored = (() => {
     try { return localStorage.getItem(_MODEL_STORAGE); } catch { return null; }
@@ -270,11 +184,7 @@ export function modelInfo(id: string): LLMModel | undefined {
   return undefined;
 }
 
-// ────────────────────────────────────────────────────────────────────
 // Generation settings
-// ────────────────────────────────────────────────────────────────────
-// One set for every model; fields a model does not accept are dropped
-// at send time (see :func:`paramsFor`).
 
 export interface GenSettings {
   reasoning: ReasoningLevel;

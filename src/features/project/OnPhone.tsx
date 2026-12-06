@@ -1,31 +1,10 @@
-/**
- * An Expo app as Live runs it, opened natively: a QR code for Expo Go on a
- * phone, and the `evariste sim` line that opens it in the iOS Simulator.
- */
+/** An Expo app as Live runs it, opened natively: a QR code for Expo Go on a phone, and the `evariste sim`. */
 import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Check, Copy, Laptop, Smartphone } from 'lucide-react';
+import { Laptop, Smartphone } from 'lucide-react';
 
 import type { PreviewApp } from '../../api/types';
-
-function CopyLine({ text, label }: { text: string; label: string }) {
-  const [done, setDone] = useState(false);
-  const copy = () => {
-    void navigator.clipboard.writeText(text).then(() => {
-      setDone(true);
-      window.setTimeout(() => setDone(false), 1500);
-    });
-  };
-  return (
-    <div className="flex items-center gap-1.5 rounded-md border border-brand-border bg-brand-ink px-2 py-1">
-      <code className="flex-1 truncate font-mono text-[11px] text-brand-text" title={text}>{text}</code>
-      <button type="button" onClick={copy} title={`Copy ${label}`}
-              className="text-brand-mute hover:text-brand-text">
-        {done ? <Check size={12} className="text-brand-success" /> : <Copy size={12} />}
-      </button>
-    </div>
-  );
-}
+import { CopyLine } from './LiveLink';
 
 export function OnPhone({ app, projectId }: { app: PreviewApp; projectId: string }) {
   const [open, setOpen] = useState(false);
@@ -72,10 +51,10 @@ export function OnPhone({ app, projectId }: { app: PreviewApp; projectId: string
             <p className="flex items-center gap-1.5 text-[12px] text-brand-text">
               <Laptop size={12} /> iOS Simulator on your Mac
             </p>
-            <CopyLine text={`evariste sim ${projectId} --repo ${repo}`} label="the command" />
+            <CopyLine text={`evariste sim ${projectId} --repo ${repo}`} label="Copy the command" />
           </div>
           <div className="mt-2.5">
-            <CopyLine text={url} label="the Expo Go link" />
+            <CopyLine text={url} label="Copy the Expo Go link" />
           </div>
           <p className="mt-2.5 text-[11px] text-brand-mute">
             Runs on <code className="text-brand-text">{app.branch || 'its branch'}</code>; edits reload on the device.
