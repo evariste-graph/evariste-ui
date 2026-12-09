@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { GitState, Repo } from '../../../api/client';
-import { GitPanel } from '../GitPanel';
+import type { GitState, Repo } from '@evariste/ui-core/api/client';
+import { GitPanel } from '@evariste/ui-core/features/project/GitPanel';
 
 const mockSwitchTo = vi.fn(async () => ({ ok: true, repos: [] }));
 const mockLoad = vi.fn(async () => {});
@@ -69,7 +69,7 @@ const MOCK_GIT_STATE: GitState = {
   ],
 };
 
-vi.mock('../../../api/client', () => ({
+vi.mock('@evariste/ui-core/api/client', () => ({
   useApi: () => ({
     detachRepo: vi.fn(async () => {}),
     attachRepos: vi.fn(async () => {}),
@@ -77,8 +77,10 @@ vi.mock('../../../api/client', () => ({
   }),
 }));
 
-vi.mock('../useGit', async () => {
-  const actual = await vi.importActual<typeof import('../useGit')>('../useGit');
+vi.mock('@evariste/ui-core/features/project/useGit', async () => {
+  const actual = await vi.importActual<typeof import('@evariste/ui-core/features/project/useGit')>(
+    '@evariste/ui-core/features/project/useGit',
+  );
   return {
     ...actual,
     useGit: () => ({

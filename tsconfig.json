@@ -18,7 +18,11 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "paths": {
+      "@evariste/ui-core": ["./packages/ui-core/src/index.ts"],
+      "@evariste/ui-core/*": ["./packages/ui-core/src/*"]
+    }
   },
-  "include": ["src"]
+  "include": ["src", "packages/ui-core/src"]
 }

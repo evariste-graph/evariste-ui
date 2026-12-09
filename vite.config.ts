@@ -11,7 +11,9 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),
+        '@evariste/ui-core': path.resolve(__dirname, 'packages/ui-core/src'),
       },
+      dedupe: ['react', 'react-dom', 'react-router-dom', 'reactflow', 'lucide-react'],
     },
     server: {
       port: 5173,

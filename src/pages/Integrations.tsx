@@ -2,18 +2,18 @@
 import { useState } from 'react';
 import { Key, Plug, Trash2 } from 'lucide-react';
 
-import type { LLMProvider } from '../api/types';
+import type { LLMProvider } from '@evariste/ui-core/api/types';
 import {
   ALL_PROVIDERS as ALL_LLM_PROVIDERS,
   PROVIDER_LABELS as LLM_PROVIDER_LABELS,
   clearProviderKey as clearLLMKey,
   getProviderKey as getLLMKey,
   setProviderKey as setLLMKey,
-} from '../features/llm/catalog';
-import { Button } from '../ui/Button';
-import { PageHeader } from '../ui/PageHeader';
-import { PROVIDER_TILE, ProviderLogo } from '../ui/ProviderLogo';
-import { Pill } from '../ui/Pill';
+} from '@evariste/ui-core/features/llm/catalog';
+import { Button } from '@evariste/ui-core/ui/Button';
+import { PageHeader } from '@evariste/ui-core/ui/PageHeader';
+import { PROVIDER_TILE, ProviderLogo } from '@evariste/ui-core/ui/ProviderLogo';
+import { Pill } from '@evariste/ui-core/ui/Pill';
 
 interface LLMProviderConfig {
   id: LLMProvider;

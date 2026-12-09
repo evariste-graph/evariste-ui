@@ -3,9 +3,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ComposerBox } from '../ChatComposer';
-import { ChatTranscript } from '../ChatMessages';
-import type { UIMessage } from '../turnHelpers';
+import { ComposerBox } from '@evariste/ui-core/features/chat/ChatComposer';
+import { ChatTranscript } from '@evariste/ui-core/features/chat/ChatMessages';
+import type { UIMessage } from '@evariste/ui-core/features/chat/turnHelpers';
 
 const SAMPLE_MESSAGES: UIMessage[] = [
   { role: 'user', content: 'Show me the API contracts', turn_id: 't-1' },

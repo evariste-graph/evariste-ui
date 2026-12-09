@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@evariste/ui-core": "file:./packages/ui-core",
     "lucide-react": "^1.52.0",
     "qrcode.react": "^4.2.0",
     "react": "^18.3.1",

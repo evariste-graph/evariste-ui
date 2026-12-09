@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { ChatTurnState } from '../../../api/types';
+import type { ChatTurnState } from '@evariste/ui-core/api/types';
 import {
   createChat,
   flushSavedChats,
@@ -10,7 +10,7 @@ import {
   loadDraft,
   saveDraft,
   updateChat,
-} from '../chatStore';
+} from '@evariste/ui-core/features/chat/chatStore';
 
 describe('chatStore', () => {
   beforeEach(() => {

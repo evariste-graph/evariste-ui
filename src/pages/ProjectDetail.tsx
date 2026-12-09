@@ -3,22 +3,22 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Pencil } from 'lucide-react';
 
-import { useApi, type ProjectDetail as Detail } from '../api/client';
-import { lazyWithReload } from '../deployReload';
-import { Button } from '../ui/Button';
-import { PageHeader } from '../ui/PageHeader';
-import { Pill } from '../ui/Pill';
-import { EditProjectModal } from '../features/project/EditProjectModal';
-import { SavingsChart } from '../features/project/SavingsChart';
-import { SavingsLedger } from '../features/project/SavingsLedger';
-import { LiveChip } from '../features/project/LiveLink';
-import { Workbench } from '../features/project/Workbench';
-import { FindingsPanel, OngoingChatsChip } from '../features/project/FindingsPanel';
-import { EnvironmentPanel } from '../features/project/EnvironmentPanel';
-import { GitPanel } from '../features/project/GitPanel';
+import { useApi, type ProjectDetail as Detail } from '@evariste/ui-core/api/client';
+import { lazyWithReload } from '@evariste/ui-core/deployReload';
+import { Button } from '@evariste/ui-core/ui/Button';
+import { PageHeader } from '@evariste/ui-core/ui/PageHeader';
+import { Pill } from '@evariste/ui-core/ui/Pill';
+import { EditProjectModal } from '@evariste/ui-core/features/project/EditProjectModal';
+import { SavingsChart } from '@evariste/ui-core/features/project/SavingsChart';
+import { SavingsLedger } from '@evariste/ui-core/features/project/SavingsLedger';
+import { LiveChip } from '@evariste/ui-core/features/project/LiveLink';
+import { Workbench } from '@evariste/ui-core/features/project/Workbench';
+import { FindingsPanel, OngoingChatsChip } from '@evariste/ui-core/features/project/FindingsPanel';
+import { EnvironmentPanel } from '@evariste/ui-core/features/project/EnvironmentPanel';
+import { GitPanel } from '@evariste/ui-core/features/project/GitPanel';
 
 const GraphTab = lazyWithReload(() =>
-  import('../features/project/ArchitectureMap').then((m) => ({ default: m.GraphTab })),
+  import('@evariste/ui-core/features/project/ArchitectureMap').then((m) => ({ default: m.GraphTab })),
 );
 
 type Tab = 'graph' | 'findings' | 'git' | 'data' | 'live' | 'overview';

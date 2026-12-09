@@ -23,6 +23,7 @@ export default {
   content: [
     './index.html',
     './src/**/*.{ts,tsx}',
+    './packages/ui-core/src/**/*.{ts,tsx}',
   ],
   // We render the dark theme by default without a toggle for v1.
   // ``darkMode: 'class'`` means ``dark:`` variants activate when

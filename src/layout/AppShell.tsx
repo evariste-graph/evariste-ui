@@ -1,10 +1,10 @@
 /** App chrome — sidebar + main workspace column + persistent right-rail ChatPane. */
-import { EvaristeLogo } from '../ui/EvaristeLogo';
+import { EvaristeLogo } from '@evariste/ui-core/ui/EvaristeLogo';
 import { FolderGit2, Plug, type LucideIcon } from 'lucide-react';
 import { NavLink, Outlet, matchPath, useLocation } from 'react-router-dom';
 
 import { ROUTES, type RoutePath } from '../routes';
-import { ChatPane, useChatPane } from '../components/ChatPane';
+import { ChatPane, useChatPane } from '@evariste/ui-core/components/ChatPane';
 
 type NavIconName = 'FolderGit2' | 'Plug';
 

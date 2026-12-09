@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 
-import { useApi } from '../api/client';
+import { useApi } from '@evariste/ui-core/api/client';
 import { projectPath } from '../routes';
 
 export function SingleProjectRedirect() {
